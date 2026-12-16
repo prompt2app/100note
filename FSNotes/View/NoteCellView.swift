@@ -455,7 +455,8 @@ class NoteCellView: NSTableCellView {
     }
 
     private func isDirectlyInSelectedFolder(note: Note) -> Bool {
-        guard let vc = ViewController.shared(),
+        guard UserDefaultsManagement.showSubfolderNotes,
+              let vc = ViewController.shared(),
               let selected = vc.sidebarOutlineView?.getSelectedProject() else { return false }
 
         return note.project === selected

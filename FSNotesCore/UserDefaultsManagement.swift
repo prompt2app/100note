@@ -692,6 +692,20 @@ public class UserDefaultsManagement {
         }
     }
     
+    /// Selecting a folder also lists notes from its subfolders (toolbar toggle, ⌥⌘S)
+    static var showSubfolderNotes: Bool {
+        get {
+            if let result = shared?.object(forKey: "showSubfolderNotes") as? Bool {
+                return result
+            }
+
+            return true
+        }
+        set {
+            shared?.set(newValue, forKey: "showSubfolderNotes")
+        }
+    }
+
     static var textMatchAutoSelection: Bool {
         get {
             if let result = shared?.object(forKey: Constants.TextMatchAutoSelection) as? Bool {

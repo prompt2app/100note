@@ -18105,6 +18105,54 @@
           }
         }
       }
+    },
+    "Show Notes from Subfolders" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示子文件夹的笔记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示子資料夾的筆記"
+          }
+        }
+      }
+    },
+    "Showing notes from subfolders too. Click to show only this folder's notes (⌥⌘S)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在显示子文件夹的笔记，点击只看本文件夹（⌥⌘S）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在顯示子資料夾的筆記，點擊只看本資料夾（⌥⌘S）"
+          }
+        }
+      }
+    },
+    "Showing only this folder's notes. Click to include subfolders (⌥⌘S)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只显示本文件夹的笔记，点击包含子文件夹（⌥⌘S）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只顯示本資料夾的筆記，點擊包含子資料夾（⌥⌘S）"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

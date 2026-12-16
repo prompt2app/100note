@@ -1329,7 +1329,7 @@ class SidebarOutlineView: NSOutlineView,
         }
 
         for project in projects {
-            if project.settings.showNestedFoldersContent, !project.isEncrypted, let child = project.getAllChild() {
+            if UserDefaultsManagement.showSubfolderNotes, project.settings.showNestedFoldersContent, !project.isEncrypted, let child = project.getAllChild() {
                 for item in child {
                     if !projects.contains(item) {
                         projects.append(item)

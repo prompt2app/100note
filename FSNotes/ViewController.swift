@@ -177,6 +177,7 @@ class ViewController: EditorViewController,
             }
         }
         newNoteButton.imagePosition = .imageOnly
+        configureSubfolderToggle()
 
         configureEditorActionsGroup()
 
@@ -2336,5 +2337,99 @@ class ViewController: EditorViewController,
         _ = Storage.shared().getProjects().filter({ $0.hasRepository() }).map({
             $0.cacheHistory()
         })
+    }
+}
+
+// MARK: - Subfolder notes toggle (100note)
+
+extension ViewController {
+    private static var subfolderToggle: NSButton?
+
+    func configureSubfolderToggle() {
+        guard let parent = newNoteButton.superview, let search = search else { return }
+
+        let button = NSButton(title: "", target: self, action: #selector(toggleSubfolderNotes(_:)))
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.setButtonType(.momentaryPushIn)
+        button.bezelStyle = newNoteButton.bezelStyle
+        button.isBordered = newNoteButton.isBordered
+        button.controlSize = newNoteButton.controlSize
+        if #available(macOS 26.0, *) {
+            button.borderShape = .circle
+        }
+        button.imagePosition = .imageOnly
+        button.setAccessibilityLabel(NSLocalizedString("Show Notes from Subfolders", comment: ""))
+        parent.addSubview(button)
+
+        // search ‹7› toggle ‹4› new note
+        for constraint in parent.constraints where constraint.firstItem === newNoteButton
+            && constraint.firstAttribute == .leading && constraint.secondItem === search {
+            constraint.isActive = false
+        }
+        let size = newNoteButton.constraints.first { $0.firstAttribute == .width && $0.secondItem == nil }?.constant ?? 36
+        NSLayoutConstraint.activate([
+            button.leadingAnchor.constraint(equalTo: search.trailingAnchor, constant: 7),
+            button.trailingAnchor.constraint(equalTo: newNoteButton.leadingAnchor, constant: -4),
+            button.centerYAnchor.constraint(equalTo: newNoteButton.centerYAnchor),
+            button.widthAnchor.constraint(equalToConstant: size),
+            button.heightAnchor.constraint(equalToConstant: size),
+        ])
+
+        ViewController.subfolderToggle = button
+        updateSubfolderToggle()
+        addSubfolderMenuItem()
+    }
+
+    private func addSubfolderMenuItem() {
+        guard let viewMenu = NSApp.mainMenu?.items.first(where: { $0.submenu?.items.contains { $0.identifier?.rawValue == "view.toggleSidebar" } ?? false })?.submenu,
+              let index = viewMenu.items.firstIndex(where: { $0.identifier?.rawValue == "view.toggleSidebar" }),
+              !viewMenu.items.contains(where: { $0.identifier?.rawValue == "view.toggleSubfolderNotes" }) else { return }
+
+        let item = NSMenuItem(title: NSLocalizedString("Show Notes from Subfolders", comment: ""),
+                              action: #selector(toggleSubfolderNotes(_:)), keyEquivalent: "s")
+        item.keyEquivalentModifierMask = [.option, .command]
+        item.identifier = NSUserInterfaceItemIdentifier("view.toggleSubfolderNotes")
+        item.target = self
+        if #available(macOS 11.0, *) {
+            item.image = NSImage(systemSymbolName: "folder", accessibilityDescription: nil)
+        }
+        viewMenu.insertItem(item, at: index + 1)
+    }
+
+    private func updateSubfolderToggle() {
+        guard let button = ViewController.subfolderToggle else { return }
+        let all = UserDefaultsManagement.showSubfolderNotes
+
+        if #available(macOS 11.0, *) {
+            let config = NSImage.SymbolConfiguration(pointSize: 15, weight: .regular)
+            button.image = NSImage(systemSymbolName: all ? "folder" : "folder.fill", accessibilityDescription: nil)?
+                .withSymbolConfiguration(config)
+        }
+        // Highlighted when the list is narrowed to the folder itself
+        button.contentTintColor = all ? .labelColor : .controlAccentColor
+        button.toolTip = all
+            ? NSLocalizedString("Showing notes from subfolders too. Click to show only this folder's notes (⌥⌘S)", comment: "")
+            : NSLocalizedString("Showing only this folder's notes. Click to include subfolders (⌥⌘S)", comment: "")
+
+        if let item = NSApp.mainMenu?.items.compactMap({ $0.submenu?.items.first { $0.identifier?.rawValue == "view.toggleSubfolderNotes" } }).first {
+            item.state = all ? .on : .off
+        }
+    }
+
+    @objc func toggleSubfolderNotes(_ sender: Any?) {
+        UserDefaultsManagement.showSubfolderNotes.toggle()
+        updateSubfolderToggle()
+
+        let selected = notesTableView.getSelectedNote()
+        buildSearchQuery()
+        updateTable() {
+            DispatchQueue.main.async {
+                self.notesTableView.refreshVisibleHeaders()
+                if let note = selected, let index = self.notesTableView.getIndex(for: note) {
+                    self.notesTableView.selectRowIndexes([index], byExtendingSelection: false)
+                    self.notesTableView.scrollRowToVisible(index)
+                }
+            }
+        }
     }
 }
