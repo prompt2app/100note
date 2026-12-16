@@ -241,7 +241,7 @@ class MPreviewView: WKWebView, WKUIDelegate, WKNavigationDelegate {
                 loadFileURL(i, allowingReadAccessTo: accessURL)
             }
         } else {
-            var htmlString = renderMarkdownHTML(markdown: markdownString, sourcePositions: true)!
+            var htmlString = renderMarkdownHTML(markdown: markdownString, sourcePositions: true, keepBlankLines: true)!
             htmlString = MPreviewView.loadAttachments(html: htmlString, note: note)
 
             if let pageHTMLString = try? MPreviewView.htmlFromTemplate(htmlString),
@@ -327,7 +327,7 @@ class MPreviewView: WKWebView, WKUIDelegate, WKNavigationDelegate {
     public static func buildPage(for note: Note, at dst: URL, web: Bool = false, print: Bool = false) -> URL? {
         let markdownString = note.getPrettifiedContent()
         
-        var htmlString = renderMarkdownHTML(markdown: markdownString, sourcePositions: !web && !print)!
+        var htmlString = renderMarkdownHTML(markdown: markdownString, sourcePositions: !web && !print, keepBlankLines: !web)!
         
         var imagesStorage = note.project.url
         if note.isTextBundle() {

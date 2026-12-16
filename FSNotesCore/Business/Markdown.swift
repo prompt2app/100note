@@ -43,8 +43,45 @@ func replaceHorizontalRulesOutsideCodeBlocks(in markdown: String) -> String {
     return result.joined(separator: "\n")
 }
 
-func renderMarkdownHTML(markdown: String, sourcePositions: Bool = false) -> String? {
-    let markdown = markdown.replacingOccurrences(of: "{{TOC}}", with: "<div id=\"toc\"></div>")
+/// 100note: Markdown folds any run of blank lines into one paragraph break. For the preview,
+/// a run of N blank lines keeps N - 1 lines of extra space. The first blank line of the run
+/// becomes a spacer element, so the line count (and double-click positions) stay the same.
+func keepExtraBlankLines(in markdown: String) -> String {
+    var lines = markdown.components(separatedBy: "\n")
+    var fence: Character?
+    var fenceLength = 0
+    var i = 0
+
+    while i < lines.count {
+        let trimmed = lines[i].trimmingCharacters(in: .whitespaces)
+
+        if let f = fence {
+            if trimmed.first == f, trimmed.prefix(while: { $0 == f }).count >= fenceLength { fence = nil }
+            i += 1; continue
+        }
+        if let first = trimmed.first, first == "`" || first == "~" {
+            let n = trimmed.prefix(while: { $0 == first }).count
+            if n >= 3 { fence = first; fenceLength = n; i += 1; continue }
+        }
+
+        guard trimmed.isEmpty else { i += 1; continue }
+
+        var j = i
+        while j < lines.count, lines[j].trimmingCharacters(in: .whitespaces).isEmpty { j += 1 }
+        let run = j - i
+        // Only between content: not at the very start or end of the note
+        if run >= 2, i > 0, j < lines.count {
+            lines[i] = "<div class=\"p2a-gap\" style=\"height:\(Double(run - 1) * 1.5)em\"></div>"
+        }
+        i = j
+    }
+
+    return lines.joined(separator: "\n")
+}
+
+func renderMarkdownHTML(markdown: String, sourcePositions: Bool = false, keepBlankLines: Bool = false) -> String? {
+    var markdown = markdown.replacingOccurrences(of: "{{TOC}}", with: "<div id=\"toc\"></div>")
+    if keepBlankLines { markdown = keepExtraBlankLines(in: markdown) }
         
     cmark_gfm_core_extensions_ensure_registered()
     
