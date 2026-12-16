@@ -6,6 +6,8 @@
 
 ![100note](100note-assets/screenshot-en.png)
 
+> ✨ Rebuilt by AI on top of the open-source FSNotes, by **[Prompt2App](https://prompt2app.dev)** — describe the app you want in one sentence and AI builds it. [Make one →](https://prompt2app.dev/create)
+
 ## What's improved over FSNotes
 
 | | FSNotes | 100note |
@@ -31,7 +33,7 @@ Everything else works like FSNotes. Two features worth knowing:
 
 **Moving from FSNotes**: open *Settings → General*, click *Change* next to the default storage, and choose the folder FSNotes uses for its notes. All your notes and folders show up as they are.
 
-Download: [prompt2app.dev](https://prompt2app.dev)
+Download: [prompt2app.dev/apps/100note](https://prompt2app.dev/apps/100note/) · [GitHub Releases](https://github.com/prompt2app/100note/releases/latest)
 
 ---
 

@@ -6,6 +6,10 @@
 
 ![100note](100note-assets/screenshot-zh.png)
 
+> ✨ 本專案由 AI 在開源專案 FSNotes 基礎上改造，**[Prompt2App](https://prompt2app.dev)** 出品。想要自己的軟體？[一句話生成一個 →](https://prompt2app.dev/create)
+> <br/>
+> Rebuilt by AI on top of the open-source FSNotes, by **[Prompt2App](https://prompt2app.dev)** — describe the app you want in one sentence and AI builds it.
+
 ## 相對 FSNotes 優化了什麼
 
 - **子資料夾裡的筆記**：搜尋框旁加了切換按鈕（⌥⌘S，「檢視」選單裡也有），可以只看這個資料夾自己的筆記，也可以連子資料夾一起看。一起看時，資料夾自己的筆記前面有資料夾小圖示。

@@ -7,6 +7,10 @@
 
 ![100note](100note-assets/screenshot-zh.png)
 
+> ✨ 本项目由 AI 在开源项目 FSNotes 基础上改造，**[Prompt2App](https://prompt2app.dev)** 出品。想要自己的软件？[一句话生成一个 →](https://prompt2app.dev/create)
+> <br/>
+> Rebuilt by AI on top of the open-source FSNotes, by **[Prompt2App](https://prompt2app.dev)** — describe the app you want in one sentence and AI builds it.
+
 ## 相对 FSNotes 优化了什么
 
 | | FSNotes | 100note |
@@ -32,7 +36,7 @@
 
 **从 FSNotes 换过来**：打开「偏好设置 → 常规」，点「默认存储」旁边的「更改」，选 FSNotes 用的那个笔记文件夹，原来的笔记和文件夹都在。
 
-下载：[prompt2app.cn](https://prompt2app.cn)
+下载：[prompt2app.cn/apps/100note](https://prompt2app.cn/apps/100note/) · [GitHub Releases](https://github.com/prompt2app/100note/releases/latest)
 
 ---
 
