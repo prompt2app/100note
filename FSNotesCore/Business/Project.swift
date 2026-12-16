@@ -249,6 +249,7 @@ public class Project: NSObject {
     }
 
     public func loadCache() -> [NoteMeta]? {
+        if UserDefaultsManagement.skipNoteCacheOnce { return nil }
         guard let cacheURL = getCacheURL() else { return nil }
 
         if let data = try? Data(contentsOf: cacheURL) {

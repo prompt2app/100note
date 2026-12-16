@@ -1049,13 +1049,27 @@ public class UserDefaultsManagement {
         }
     }
 
+    /// Set when titles must be re-read from the files instead of the notes cache.
+    static var skipNoteCacheOnce = false
+
+    /// 100note: list titles are file names by default. Installs that had the old default
+    /// get the option turned off once; after that the user's choice stands.
+    static func migrateTitleDefault() {
+        guard shared?.bool(forKey: "p2aFileNameTitleDefault") != true else { return }
+        shared?.set(true, forKey: "p2aFileNameTitleDefault")
+        if shared?.object(forKey: Constants.FirstLineAsTitle) as? Bool != false {
+            shared?.set(false, forKey: Constants.FirstLineAsTitle)
+            skipNoteCacheOnce = true
+        }
+    }
+
     static var firstLineAsTitle: Bool {
         get {
             if let result = shared?.object(forKey: Constants.FirstLineAsTitle) as? Bool {
                 return result
             }
 
-            return true
+            return false
         }
         set {
             shared?.set(newValue, forKey: Constants.FirstLineAsTitle)

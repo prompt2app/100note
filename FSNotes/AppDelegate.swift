@@ -33,6 +33,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     public static var gitProgress: GitProgress?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
+        UserDefaultsManagement.migrateTitleDefault()
         checkStorageChanges()
         loadDockIcon()
         

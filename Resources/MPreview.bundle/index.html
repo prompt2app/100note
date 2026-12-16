@@ -137,7 +137,7 @@
         function switchToDarkMode(background) {
             var darkModeStyleElement = document.getElementById(darkModeStylesNodeID);
             if (darkModeStyleElement == null) {
-                var darkModeStyles = "* { color: white; } body { background: " + background + "; } a { color: #98e7a7 } table { border-color: red } table td, table th { background: #908D8D; border-color: black; } table td, table th, table td *, table th * { color: white }; input[type='checkbox] { accent-color: white }";
+                var darkModeStyles = "* { color: white; } body { background: " + background + "; } a { color: #98e7a7 } table { border-color: rgba(255,255,255,0.16) } table tr, table tr:nth-child(2n) { background: transparent; border-color: rgba(255,255,255,0.16); } table td, table th { background: transparent; border-color: rgba(255,255,255,0.16) !important; } table th { background: rgba(255,255,255,0.07) !important; } table tr:nth-child(2n) td { background: rgba(255,255,255,0.03); } table td, table th, table td *, table th * { color: #e8e8e8 } table a, table td a { color: #98e7a7 } input[type='checkbox] { accent-color: white }";
                 addStyleString(darkModeStyles, darkModeStylesNodeID);
             }
         }
