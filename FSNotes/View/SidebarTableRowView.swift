@@ -9,9 +9,9 @@
 import Cocoa
 
 class SidebarTableRowView: NSTableRowView {
-    // Use AppKit's neutral selection even when the sidebar has keyboard focus.
+    // 100note keeps the FSNotes 7.3 selection: blue while the sidebar has focus.
     override var isEmphasized: Bool {
-        get { false }
-        set { }
+        get { UserDefaultsManagement.liquidGlass ? false : super.isEmphasized }
+        set { super.isEmphasized = newValue }
     }
 }
