@@ -10,7 +10,17 @@
 
 | | FSNotes | 100note |
 |---|---|---|
-| **Notes from subfolders** | When a folder is selected, notes from its subfolders show up mixed in with its own notes, and you can't tell which is which. | Notes that sit directly in the selected folder get a small folder icon in front of the preview. Notes without the icon come from its subfolders. |
+| **Notes from subfolders** | When a folder is selected, notes from its subfolders are mixed into the list and you can't tell which are the folder's own. | A toggle next to the search field (⌥⌘S, also in the *View* menu) shows either only the folder's own notes or its subfolders too. When subfolders are included, the folder's own notes get a small folder icon. |
+| **Folder switching speed** | Every switch rebuilds each row of the list and lays it out several times: about 62–65 ms. | Row views are reused and laid out once: about 37–44 ms, roughly 40% faster. |
+| **Quick clicks on folders** | Clicking two different folders quickly counts as a double-click, and the selection doesn't move. | If the second click is on another folder, it switches to it. |
+| **List previews** | Previews show Markdown marks such as table `\|` and `\|---\|`, backticks, `**` and `----` separators. | Titles and previews show plain text only. |
+| **Accounts and passwords** | Lines like *Account:* or *Password:* look like any other text; you select the value to copy it. | Account, password, username, email, phone, key and token lines are recognised: the label is grey, the value is monospaced on a light background with a copy button next to it. Copied passwords are cleared from the clipboard after 30 seconds. |
+| **Blank lines and separators** | Runs of blank lines show as they are, and `-----` shows as a row of dashes. | A run of blank lines shows as one gap, and `-----` is drawn as a thin rule. The file itself is unchanged. |
+| **Pasting tables** | Box-drawing tables (`┌─┬─┐ │ └─┴─┘`) copied from a terminal or an AI chat paste as box characters. | They become Markdown tables when pasted, with wrapped cells joined back together. Use ⌥⇧⌘V to paste as is. |
+| **Preview mode** | The preview is read-only; to change something you switch back and find the spot yourself. | Double-click any block in the preview to switch to editing with the cursor at that spot in the source. |
+| **Title bar double-click** | Does nothing when *Double-click a window's title bar* is set to *Fill* in System Settings. | *Fill* and *Zoom* both maximise the window; *Minimise* works as before. |
+| **Look** | Newer versions switched to large round buttons, a grey sidebar and grey selection for macOS 26. | Keeps the compact FSNotes 7.3 look: slim search field, white sidebar, blue selection while the sidebar has focus. |
+| **Hiding the Dock icon** | With both the Dock icon and the menu bar icon off, there is no way back to the window. | Turning off the Dock icon turns on the menu bar icon, and the other way round. The menu bar icon now shows 100note. |
 | **Runs side by side** | — | Own name, icon and bundle ID (`com.prompt2app.100note`), with separate settings, so it can be installed next to FSNotes without either one touching the other. |
 | **Chinese UI** | The new *Hide Markdown syntax* option shows in English in the Chinese UI. | Translated to Simplified and Traditional Chinese. |
 
