@@ -379,5 +379,23 @@ class NoteCellView: NSTableCellView {
         }
 
         self.date.stringValue = note.getDateForLabel()
+
+        // Mark notes that live in a subfolder of the selected folder
+        if let path = subfolderPath(note: note) {
+            let rest = self.preview.stringValue
+            self.preview.stringValue = rest.isEmpty ? "📁 \(path)" : "📁 \(path) · \(rest)"
+        }
+    }
+
+    private func subfolderPath(note: Note) -> String? {
+        guard let vc = ViewController.shared(),
+              let selected = vc.sidebarOutlineView?.getSelectedProject(),
+              note.project !== selected else { return nil }
+
+        let base = selected.url.standardizedFileURL.path
+        let folder = note.project.url.standardizedFileURL.path
+        guard folder.hasPrefix(base + "/") else { return nil }
+
+        return String(folder.dropFirst(base.count + 1))
     }
 }

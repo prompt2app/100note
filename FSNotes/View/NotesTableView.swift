@@ -717,6 +717,18 @@ class NotesTableView: NSTableView,
         reloadData()
     }
     
+    public func refreshVisibleHeaders() {
+        let range = rows(in: visibleRect)
+        guard range.length > 0 else { return }
+
+        for row in range.location..<(range.location + range.length) {
+            guard row < noteList.count,
+                  let cell = view(atColumn: 0, row: row, makeIfNecessary: false) as? NoteCellView else { continue }
+            cell.attachHeaders(note: noteList[row])
+            cell.applyPreviewStyle()
+        }
+    }
+
     public func doVisualChanges(results: ([Note], [Note], [Note])) {
         guard results.0.count > 0 || results.1.count > 0 || results.2.count > 0 else {
             return

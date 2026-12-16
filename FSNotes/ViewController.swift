@@ -1616,6 +1616,9 @@ class ViewController: EditorViewController,
                 // NotesTableView owns AppKit state and its backing array must only
                 // be read or mutated on the main thread.
                 if orderedNotesList == self.notesTableView.getNoteList() {
+                    // Same notes, but the selected folder may differ: refresh subfolder labels
+                    self.notesTableView.refreshVisibleHeaders()
+
                     // Important for cleanSearchAndEditArea completion handling.
                     completion()
                     return
