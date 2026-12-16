@@ -2391,7 +2391,7 @@ extension ViewController {
         item.identifier = NSUserInterfaceItemIdentifier("view.toggleSubfolderNotes")
         item.target = self
         if #available(macOS 11.0, *) {
-            item.image = NSImage(systemSymbolName: "folder", accessibilityDescription: nil)
+            item.image = NSImage(systemSymbolName: "list.bullet.indent", accessibilityDescription: nil)
         }
         viewMenu.insertItem(item, at: index + 1)
     }
@@ -2400,13 +2400,17 @@ extension ViewController {
         guard let button = ViewController.subfolderToggle else { return }
         let all = UserDefaultsManagement.showSubfolderNotes
 
-        if #available(macOS 11.0, *) {
-            let config = NSImage.SymbolConfiguration(pointSize: 15, weight: .regular)
-            button.image = NSImage(systemSymbolName: all ? "folder" : "folder.fill", accessibilityDescription: nil)?
+        if #available(macOS 12.0, *) {
+            // Tree icon: indented and accent-coloured while subfolders are shown, flat and grey otherwise.
+            // Colour is baked in because glass buttons ignore contentTintColor.
+            let color: NSColor = all ? .controlAccentColor : .secondaryLabelColor
+            let config = NSImage.SymbolConfiguration(pointSize: 15, weight: all ? .semibold : .regular)
+                .applying(NSImage.SymbolConfiguration(paletteColors: [color]))
+            let image = NSImage(systemSymbolName: all ? "list.bullet.indent" : "list.bullet", accessibilityDescription: nil)?
                 .withSymbolConfiguration(config)
+            image?.isTemplate = false
+            button.image = image
         }
-        // Highlighted when the list is narrowed to the folder itself
-        button.contentTintColor = all ? .labelColor : .controlAccentColor
         button.toolTip = all
             ? NSLocalizedString("Showing notes from subfolders too. Click to show only this folder's notes (⌥⌘S)", comment: "")
             : NSLocalizedString("Showing only this folder's notes. Click to include subfolders (⌥⌘S)", comment: "")
