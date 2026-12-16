@@ -816,7 +816,9 @@ class EditTextView: NSTextView, NSTextFinderClient, NSSharingServicePickerDelega
         if let clipboard = NSPasteboard.general.string(forType: NSPasteboard.PasteboardType.string),
             NSPasteboard.general.string(forType: NSPasteboard.PasteboardType.fileURL) == nil {
 
-            let attributed = NSMutableAttributedString(string: clipboard.trim())
+            // 100note: tables drawn with box characters (from terminals / AI chats) become Markdown tables
+            let text = BoxTable.convert(clipboard) ?? clipboard
+            let attributed = NSMutableAttributedString(string: text.trim())
             attributed.loadTasks()
 
             breakUndoCoalescing()
@@ -2038,5 +2040,104 @@ class EditTextView: NSTextView, NSTextFinderClient, NSSharingServicePickerDelega
         }
         
         typingAttributes[.font] = UserDefaultsManagement.noteFont
+    }
+}
+
+// MARK: - 100note: paste box-drawing tables as Markdown
+
+
+enum BoxTable {
+    private static let boxVerticals: Set<Character> = ["│", "┃", "║"]
+    private static let asciiVerticals: Set<Character> = ["|"]
+    private static let borderChars: Set<Character> = Set("─━═┌┐└┘├┤┬┴┼╔╗╚╝╠╣╦╩╬╒╕╘╛╞╡╤╧╪╓╖╙╜╟╢╥╨╫┏┓┗┛┣┫┳┻╋+-=: ")
+
+    private static func isBorder(_ line: Substring) -> Bool {
+        let t = line.trimmingCharacters(in: .whitespaces)
+        guard t.count >= 3, let first = t.first, "┌├└╔╠╚╒╞╘╓╟╙┏┣┗+".contains(first) else { return false }
+        return t.allSatisfy { borderChars.contains($0) } && t.contains(where: { "─━═-".contains($0) })
+    }
+
+    private static func isRow(_ line: Substring, _ verticals: Set<Character>) -> Bool {
+        let t = line.trimmingCharacters(in: .whitespaces)
+        guard let f = t.first, let l = t.last else { return false }
+        return verticals.contains(f) && verticals.contains(l) && t.count > 1
+    }
+
+    private static func cells(_ line: Substring, _ verticals: Set<Character>) -> [String] {
+        var parts = line.trimmingCharacters(in: .whitespaces).split(omittingEmptySubsequences: false, whereSeparator: { verticals.contains($0) })
+        if parts.first?.trimmingCharacters(in: .whitespaces).isEmpty == true { parts.removeFirst() }
+        if parts.last?.trimmingCharacters(in: .whitespaces).isEmpty == true { parts.removeLast() }
+        return parts.map { $0.trimmingCharacters(in: .whitespaces) }
+    }
+
+    /// Turns tables drawn with box characters (┌─┬─┐ │ ├─┼─┤ └─┴─┘ or +---+) into Markdown tables.
+    /// Returns nil when the text has no such table.
+    static func convert(_ text: String) -> String? {
+        let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
+        var out = [String]()
+        var i = 0
+        var converted = false
+
+        while i < lines.count {
+            // Box-drawing tables split on │ only, so a "|" inside a cell stays text
+            let verticals = lines[i].contains(where: { "┌├└╔╠╚╒╞╘╓╟╙┏┣┗│┃║".contains($0) }) ? boxVerticals : asciiVerticals
+            guard isBorder(lines[i]) else {
+                out.append(String(lines[i])); i += 1; continue
+            }
+
+            var j = i
+            var groups = [[[String]]]()
+            var current = [[String]]()
+            var rowLines = 0
+            while j < lines.count, isBorder(lines[j]) || isRow(lines[j], verticals) {
+                if isBorder(lines[j]) {
+                    if !current.isEmpty { groups.append(current); current = [] }
+                } else {
+                    current.append(cells(lines[j], verticals)); rowLines += 1
+                }
+                j += 1
+            }
+            if !current.isEmpty { groups.append(current) }
+
+            let columns = groups.flatMap { $0 }.map { $0.count }.max() ?? 0
+            guard rowLines > 0, columns >= 2, j - i >= 2 else {
+                out.append(contentsOf: lines[i..<j].map(String.init)); i = j; continue
+            }
+
+            // With a border between every row, each group is one row whose wrapped
+            // cell text is joined. Otherwise (header border only) every body line is a row.
+            let bordersBetweenRows = groups.count > 2
+            var rows = [[String]]()
+            for (index, g) in groups.enumerated() {
+                if bordersBetweenRows || index == 0 {
+                    var row = Array(repeating: "", count: columns)
+                    for line in g {
+                        for (c, cell) in line.enumerated() where c < columns && !cell.isEmpty {
+                            row[c] = row[c].isEmpty ? cell : row[c] + (needsSpace(row[c], cell) ? " " : "") + cell
+                        }
+                    }
+                    rows.append(row)
+                } else {
+                    rows.append(contentsOf: g.map { $0 + Array(repeating: "", count: max(0, columns - $0.count)) })
+                }
+            }
+
+            func md(_ r: [String]) -> String {
+                "| " + r.map { $0.replacingOccurrences(of: "|", with: "\\|") }.joined(separator: " | ") + " |"
+            }
+            out.append(md(rows[0]))
+            out.append("|" + Array(repeating: " --- |", count: columns).joined())
+            out.append(contentsOf: rows.dropFirst().map(md))
+            converted = true
+            i = j
+        }
+
+        return converted ? out.joined(separator: "\n") : nil
+    }
+
+    private static func needsSpace(_ a: String, _ b: String) -> Bool {
+        guard let x = a.unicodeScalars.last, let y = b.unicodeScalars.first else { return false }
+        func latin(_ s: Unicode.Scalar) -> Bool { s.isASCII && (CharacterSet.alphanumerics.contains(s) || ".,;:)(".unicodeScalars.contains(s)) }
+        return latin(x) && latin(y)
     }
 }
