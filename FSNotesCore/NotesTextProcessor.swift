@@ -970,10 +970,10 @@ public class NotesTextProcessor {
 
     private static let ruleLineRegex = try! NSRegularExpression(pattern: "^ {0,3}([-*_=~])(?:[ \\t]*\\1){2,}[ \\t]*$")
 
-    private static let accountLabels = "账号|帐号|账户|帐户|用户名|登录名|登录账号|登录帐号|登录账户|密码|登录密码|操作密码|支付密码|交易密码|口令|邮箱|手机号|手机|密钥|秘钥|api ?key|access ?key|secret ?key|app ?secret|token|secret|username|user|login|account|password|passwd|pwd|e-?mail"
+    private static let accountLabels = "账号|帐号|账户|帐户|用户名|登录名|登录账号|登录帐号|登录账户|密码|登录密码|操作密码|支付密码|交易密码|口令|邮箱|手机号|手机|密钥|秘钥|api ?key|access ?key|secret ?key|app ?secret|token|secret|username|user|login|account|password|passwd|pwd|e-?mail|アカウント|パスワード|ユーザー名|ユーザーID|ログインID|メールアドレス|メール|電話番号|APIキー|秘密鍵|トークン"
     private static let accountLabelRegex = try! NSRegularExpression(pattern: "(?:\(accountLabels))[ \\t]*[:：]", options: [.caseInsensitive])
     private static let accountLineStartRegex = try! NSRegularExpression(pattern: "^[ \\t]*(?:[-*+][ \\t]+)?(?:\(accountLabels))[ \\t]*[:：]", options: [.caseInsensitive])
-    private static let secretLabelRegex = try! NSRegularExpression(pattern: "密码|口令|密钥|秘钥|key|token|secret|pass|pwd", options: [.caseInsensitive])
+    private static let secretLabelRegex = try! NSRegularExpression(pattern: "密码|口令|密钥|秘钥|key|token|secret|pass|pwd|パスワード|キー|トークン|秘密鍵", options: [.caseInsensitive])
 
     private static func lineContent(_ ns: NSString, _ lineRange: NSRange) -> NSRange {
         var r = lineRange
