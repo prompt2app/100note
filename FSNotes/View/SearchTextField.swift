@@ -12,14 +12,14 @@ import Carbon.HIToolbox
 class SearchTextField: NSSearchField, NSSearchFieldDelegate {
 
     var headerVerticalPadding: CGFloat {
-        if #available(macOS 26.0, *) {
+        if #available(macOS 26.0, *), UserDefaultsManagement.liquidGlass {
             return 4
         }
         return 8
     }
 
     private var preferredFieldHeight: CGFloat {
-        if #available(macOS 26.0, *) {
+        if #available(macOS 26.0, *), UserDefaultsManagement.liquidGlass {
             return 44
         }
         return 22
@@ -29,14 +29,14 @@ class SearchTextField: NSSearchField, NSSearchFieldDelegate {
         super.awakeFromNib()
 
         // Let AppKit provide the search bezel, icons, and focus appearance.
-        if #available(macOS 26.0, *) {
+        if #available(macOS 26.0, *), UserDefaultsManagement.liquidGlass {
             controlSize = .extraLarge
         } else {
             controlSize = .regular
         }
         
         font = .systemFont(ofSize: NSFont.systemFontSize(for: controlSize))
-        if #available(macOS 26.0, *) {
+        if #available(macOS 26.0, *), UserDefaultsManagement.liquidGlass {
             focusRingType = .default
         } else {
             focusRingType = .none

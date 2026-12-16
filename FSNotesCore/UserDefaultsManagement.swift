@@ -692,6 +692,9 @@ public class UserDefaultsManagement {
         }
     }
     
+    /// 100note keeps the compact FSNotes 7.3 look (no Liquid Glass header) on every macOS
+    static let liquidGlass = false
+
     /// Selecting a folder also lists notes from its subfolders (toolbar toggle, ⌥⌘S)
     static var showSubfolderNotes: Bool {
         get {

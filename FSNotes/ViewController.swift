@@ -161,7 +161,7 @@ class ViewController: EditorViewController,
 
         isPreLoaded = true
 
-        if #available(macOS 26.0, *) {
+        if #available(macOS 26.0, *), UserDefaultsManagement.liquidGlass {
             newNoteButton.bezelStyle = .glass
             newNoteButton.borderShape = .circle
             newNoteButton.controlSize = .large
@@ -396,7 +396,7 @@ class ViewController: EditorViewController,
         searchTopConstraint.constant = search.headerVerticalPadding
         searchBottomConstraint.constant = search.headerVerticalPadding
 
-        if #available(macOS 26.0, *) {
+        if #available(macOS 26.0, *), UserDefaultsManagement.liquidGlass {
             // Keep the taller header layout for Liquid Glass.
         } else {
             for constraint in outlineHeader.constraints where constraint.firstAttribute == .height
@@ -565,6 +565,13 @@ class ViewController: EditorViewController,
     }
 
     private func configureSidebarAppearance() {
+        if !UserDefaultsManagement.liquidGlass {
+            // FSNotes 7.3 sidebar: window background, regular selection
+            sidebarScrollView.backgroundColor = .windowBackgroundColor
+            sidebarOutlineView.selectionHighlightStyle = .regular
+            sidebarOutlineView.backgroundColor = .windowBackgroundColor
+            return
+        }
         sidebarScrollView.backgroundColor = .underPageBackgroundColor
         sidebarScrollView.drawsBackground = true
         sidebarScrollView.contentView.drawsBackground = false
@@ -574,11 +581,11 @@ class ViewController: EditorViewController,
             sidebarOutlineView.selectionHighlightStyle = .sourceList
         }
         // sourceList resets backgroundColor, so apply the color after the style.
-        sidebarOutlineView.backgroundColor = .underPageBackgroundColor
+        sidebarOutlineView.backgroundColor = UserDefaultsManagement.liquidGlass ? .underPageBackgroundColor : .windowBackgroundColor
     }
 
     private func configureEditorActionsGroup() {
-        guard #available(macOS 26.0, *) else {
+        guard #available(macOS 26.0, *), UserDefaultsManagement.liquidGlass else {
             // Preserve the original compact toolbar on pre-Tahoe AppKit.
             for button in [lockUnlock, previewButton, shareButton].compactMap({ $0 }) {
                 for constraint in button.constraints where constraint.secondItem == nil
@@ -2354,7 +2361,7 @@ extension ViewController {
         button.bezelStyle = newNoteButton.bezelStyle
         button.isBordered = newNoteButton.isBordered
         button.controlSize = newNoteButton.controlSize
-        if #available(macOS 26.0, *) {
+        if #available(macOS 26.0, *), UserDefaultsManagement.liquidGlass {
             button.borderShape = .circle
         }
         button.imagePosition = .imageOnly
