@@ -28,6 +28,26 @@ class SidebarOutlineView: NSOutlineView,
     private var cellView: SidebarCellView?
 
     // MARK: Override
+
+    /// 100note: two quick clicks on two different folders arrive as a double-click,
+    /// and AppKit does not move the selection on the second click. Select it here.
+    override func mouseDown(with event: NSEvent) {
+        if event.clickCount > 1 {
+            let point = convert(event.locationInWindow, from: nil)
+            let row = self.row(at: point)
+
+            if row >= 0, !selectedRowIndexes.contains(row),
+               !frameOfOutlineCell(atRow: row).contains(point),
+               let item = item(atRow: row),
+               outlineView(self, shouldSelectItem: item) {
+                selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
+                return
+            }
+        }
+
+        super.mouseDown(with: event)
+    }
+
     override func rightMouseDown(with event: NSEvent) {
         guard let vc = ViewController.shared() else { return }
         
