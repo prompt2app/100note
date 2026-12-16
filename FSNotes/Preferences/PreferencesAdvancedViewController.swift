@@ -182,7 +182,7 @@ class PreferencesAdvancedViewController: NSViewController {
             UserDefaults.standard.synchronize()
         }
         
-        if let userDefaultsURL = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first?.appendingPathComponent("Preferences").appendingPathComponent("co.fluder.FSNotes.plist") {
+        if let userDefaultsURL = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first?.appendingPathComponent("Preferences").appendingPathComponent("com.prompt2app.100note.plist") {
             try? FileManager.default.removeItem(at: userDefaultsURL)
         }
         

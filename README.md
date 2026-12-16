@@ -1,4 +1,21 @@
-# FSNotes
+# 100note <sub><sup>百记</sup></sub>
+
+[简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)
+
+**100note** is a Markdown note app for Mac, based on the open-source [FSNotes](https://github.com/glushchenko/fsnotes) by Oleksandr Hlushchenko (MIT License). Notes are plain `.md` files in your own folders.
+
+Changes from FSNotes:
+
+- The notes list marks notes that live in a subfolder of the selected folder (`📁 subfolder ·`), so you can tell them apart from notes in the folder itself.
+- New name, icon and bundle ID, so it can run side by side with FSNotes.
+
+Download: [prompt2app.dev](https://prompt2app.dev)
+
+---
+
+The original FSNotes README follows.
+
+## FSNotes
 
 [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)
 

@@ -1,4 +1,22 @@
-# FSNotes
+# 100note <sub><sup>百记</sup></sub>
+
+[English](README.md)
+[繁體中文](README_zh_TW.md)
+
+**100note（百记）** 是一款 Mac 上的 Markdown 笔记软件，基于 Oleksandr Hlushchenko 的开源项目 [FSNotes](https://github.com/glushchenko/fsnotes)（MIT 许可）改进。笔记就是你自己文件夹里的普通 `.md` 文件。
+
+相对 FSNotes 的改动：
+
+- 笔记列表里，选中文件夹下子文件夹中的笔记会标出所在子文件夹（`📁 子文件夹 ·`），和直接放在这个文件夹里的笔记一眼就能分开。
+- 换了名字、图标和 bundle ID，可以和 FSNotes 同时安装。
+
+下载：[prompt2app.cn](https://prompt2app.cn)
+
+---
+
+以下是 FSNotes 原 README。
+
+## FSNotes
 
 [English](README.md)
 [繁體中文](README_zh_TW.md)

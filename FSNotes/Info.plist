@@ -11,7 +11,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>FSNotes</string>
+	<string>100note</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -124,7 +124,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>FSNotes</string>
+	<string>100note</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -182,7 +182,7 @@
 		<true/>
 	</dict>
 	<key>NSHumanReadableCopyright</key>
-	<string>Copyright © 2017-2022 Oleksandr Hlushchenko. All rights reserved.</string>
+	<string>Based on FSNotes (MIT). Copyright © 2017-2026 Oleksandr Hlushchenko.</string>
 	<key>NSMainStoryboardFile</key>
 	<string>Main</string>
 	<key>NSPrincipalClass</key>

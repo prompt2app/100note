@@ -5625,121 +5625,127 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [تعديل]"
+            "value" : "100note [تعديل]"
           }
         },
         "ar-IQ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [تعديل]"
+            "value" : "100note [تعديل]"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [upravit]"
+            "value" : "100note [upravit]"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [bearbeiten]"
+            "value" : "100note [bearbeiten]"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [edición]"
+            "value" : "100note [edición]"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‏FSNotes [ویرایش]"
+            "value" : "‏100note [ویرایش]"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [modification]"
+            "value" : "100note [modification]"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [עריכה]"
+            "value" : "100note [עריכה]"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [संपादन]"
+            "value" : "100note [संपादन]"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [modifica]"
+            "value" : "100note [modifica]"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [編集]"
+            "value" : "100note [編集]"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [수정]"
+            "value" : "100note [수정]"
           }
         },
         "nl-NL" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [bewerk]"
+            "value" : "100note [bewerk]"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [editar]"
+            "value" : "100note [editar]"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [editar]"
+            "value" : "100note [editar]"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [редактирование]"
+            "value" : "100note [редактирование]"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [düzenle]"
+            "value" : "100note [düzenle]"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [редагування]"
+            "value" : "100note [редагування]"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [编辑]"
+            "value" : "100note [编辑]"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes[編輯]"
+            "value" : "100note[編輯]"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100note [edit]"
           }
         }
       }
@@ -5750,121 +5756,127 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [معاينة]"
+            "value" : "100note [معاينة]"
           }
         },
         "ar-IQ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [المعاينة]"
+            "value" : "100note [المعاينة]"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [náhled]"
+            "value" : "100note [náhled]"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [Vorschau]"
+            "value" : "100note [Vorschau]"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [previsualización]"
+            "value" : "100note [previsualización]"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‏FSNotes [پیش‌نمایش]"
+            "value" : "‏100note [پیش‌نمایش]"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [prévisualisation]"
+            "value" : "100note [prévisualisation]"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [תצוגה]"
+            "value" : "100note [תצוגה]"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [पूर्वावलोकन]"
+            "value" : "100note [पूर्वावलोकन]"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [anteprima]"
+            "value" : "100note [anteprima]"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [プレビュー]"
+            "value" : "100note [プレビュー]"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [미리보기]"
+            "value" : "100note [미리보기]"
           }
         },
         "nl-NL" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [voorvertoning]"
+            "value" : "100note [voorvertoning]"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [pré-visualização]"
+            "value" : "100note [pré-visualização]"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [pré-visualizar]"
+            "value" : "100note [pré-visualizar]"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [предпросмотр]"
+            "value" : "100note [предпросмотр]"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [önizleme]"
+            "value" : "100note [önizleme]"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [попередній перегляд]"
+            "value" : "100note [попередній перегляд]"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes [预览]"
+            "value" : "100note [预览]"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes[預覽]"
+            "value" : "100note[預覽]"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100note [preview]"
           }
         }
       }
@@ -12254,121 +12266,127 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إنهاء FSNotes"
+            "value" : "إنهاء 100note"
           }
         },
         "ar-IQ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اغلاق FSNotes"
+            "value" : "اغلاق 100note"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ukončit FSNotes"
+            "value" : "Ukončit 100note"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes beenden"
+            "value" : "100note beenden"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salir de FSNotes"
+            "value" : "Salir de 100note"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "خروج از FSNotes"
+            "value" : "خروج از 100note"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quitter FSNotes"
+            "value" : "Quitter 100note"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "סיים את FSNotes"
+            "value" : "סיים את 100note"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes बंद करें"
+            "value" : "100note बंद करें"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esci da FSNotes"
+            "value" : "Esci da 100note"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotesを終了"
+            "value" : "100noteを終了"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes 종료"
+            "value" : "100note 종료"
           }
         },
         "nl-NL" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stop FSNotes"
+            "value" : "Stop 100note"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sair do FSNotes"
+            "value" : "Sair do 100note"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sair do FSNotes"
+            "value" : "Sair do 100note"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выйти из FSNotes"
+            "value" : "Выйти из 100note"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes'tan çıkın"
+            "value" : "100note'tan çıkın"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Завершити роботу FSNotes"
+            "value" : "Завершити роботу 100note"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "退出FSNotes"
+            "value" : "退出100note"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "結束 FSNotes"
+            "value" : "結束 100note"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit 100note"
           }
         }
       }
@@ -17083,127 +17101,127 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تم اكتشاف أنك ثبّت FSNotes من Mac App Store وأن التخزين الافتراضي في iCloud Drive. هل تريد نقل قاعدة البيانات القديمة إلى iCloud Drive؟"
+            "value" : "تم اكتشاف أنك ثبّت 100note من Mac App Store وأن التخزين الافتراضي في iCloud Drive. هل تريد نقل قاعدة البيانات القديمة إلى iCloud Drive؟"
           }
         },
         "ar-IQ" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اكتشفنا أنك تقوم بتثبيت FSNotes من Mac App Store مع التخزين الافتراضي في iCloud Drive ، هل تريد نقل قاعدة البيانات القديمة في iCloud Drive؟"
+            "value" : "اكتشفنا أنك تقوم بتثبيت 100note من Mac App Store مع التخزين الافتراضي في iCloud Drive ، هل تريد نقل قاعدة البيانات القديمة في iCloud Drive؟"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Detekovali jsme, že jste nainstalovali FSNotes z Mac App Storu s výchozím úložištěm na iCloud Drive, chcete přesunout starou databázi na iCloud Drive?"
+            "value" : "Detekovali jsme, že jste nainstalovali 100note z Mac App Storu s výchozím úložištěm na iCloud Drive, chcete přesunout starou databázi na iCloud Drive?"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir stellen fest, dass Sie FSNotes aus dem Mac App Store mit Standardspeicher in iCloud Drive installiert haben. Möchten Sie die alte Datenbank in iCloud Drive verschieben?"
+            "value" : "Wir stellen fest, dass Sie 100note aus dem Mac App Store mit Standardspeicher in iCloud Drive installiert haben. Möchten Sie die alte Datenbank in iCloud Drive verschieben?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We have detected that you have installed FSNotes from Mac App Store with default storage in iCloud Drive, do you want to move old database into iCloud Drive"
+            "value" : "We have detected that you have installed 100note from Mac App Store with default storage in iCloud Drive, do you want to move old database into iCloud Drive"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se ha detectado que la versión de FSNotes instalada es del Mac App Store, con almacenamiento por defecto en iCloud Drive. ¿Quieres mover la base de datos antigua a iCloud Drive?"
+            "value" : "Se ha detectado que la versión de 100note instalada es del Mac App Store, con almacenamiento por defecto en iCloud Drive. ¿Quieres mover la base de datos antigua a iCloud Drive?"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تشخیص داده شد که شما FSNotes را از Mac App Store با محل ذخیره پیش‌فرض در iCloud Drive نصب کرده‌اید، آیا می‌خواهید پایگاه‌داده قدیمی را به iCloud Drive منتقل کنید؟"
+            "value" : "تشخیص داده شد که شما 100note را از Mac App Store با محل ذخیره پیش‌فرض در iCloud Drive نصب کرده‌اید، آیا می‌خواهید پایگاه‌داده قدیمی را به iCloud Drive منتقل کنید؟"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous détectons que vous installez FSNotes depuis le Mac App Store avec le stockage par défaut dans iCloud Drive, voulez-vous déplacer l'ancienne base de données dans iCloud Drive ?"
+            "value" : "Nous détectons que vous installez 100note depuis le Mac App Store avec le stockage par défaut dans iCloud Drive, voulez-vous déplacer l'ancienne base de données dans iCloud Drive ?"
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "שמנו לב שהתקנת FSNotes מה-App Store עם אחסון ב-iCloud Drive. האם ברצונך להעביר את המאגר הקודם ל-iCloud Drive?"
+            "value" : "שמנו לב שהתקנת 100note מה-App Store עם אחסון ב-iCloud Drive. האם ברצונך להעביר את המאגר הקודם ל-iCloud Drive?"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "हमने पाया है कि आपने iCloud ड्राइव में डिफ़ॉल्ट स्टोरेज के साथ Mac App Store से FSNotes इंस्टॉल किया है, क्या आप पुराने डेटाबेस को iCloud ड्राइव में ले जाना चाहते हैं?"
+            "value" : "हमने पाया है कि आपने iCloud ड्राइव में डिफ़ॉल्ट स्टोरेज के साथ Mac App Store से 100note इंस्टॉल किया है, क्या आप पुराने डेटाबेस को iCloud ड्राइव में ले जाना चाहते हैं?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abbiamo rilevato che stai installando FSNotes dal Mac App Store con l'archiviazione predefinita in iCloud Drive, vuoi spostare il vecchio database in iCloud Drive?"
+            "value" : "Abbiamo rilevato che stai installando 100note dal Mac App Store con l'archiviazione predefinita in iCloud Drive, vuoi spostare il vecchio database in iCloud Drive?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotesをMac App Storeからインストールし、iCloud Driveにデフォルトで保存していることがわかりますが、iCloud Driveにある古いデータベースを移動しますか？"
+            "value" : "100noteをMac App Storeからインストールし、iCloud Driveにデフォルトで保存していることがわかりますが、iCloud Driveにある古いデータベースを移動しますか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "iCloud Drive에 기본 저장 공간이 있는 Mac App Store에서 FSNotes를 설치한 것으로 감지되었습니다. iCloud Drive에서 이전 데이터베이스를 옮기시겠습니까?"
+            "value" : "iCloud Drive에 기본 저장 공간이 있는 Mac App Store에서 100note를 설치한 것으로 감지되었습니다. iCloud Drive에서 이전 데이터베이스를 옮기시겠습니까?"
           }
         },
         "nl-NL" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We hebben gedetecteerd dat je FSNotes hebt geïnstalleerd vanuit Mac App Store met standaard opslag in iCloud Drive. Wil je oude database verplaatsen naar iCloud Drive?"
+            "value" : "We hebben gedetecteerd dat je 100note hebt geïnstalleerd vanuit Mac App Store met standaard opslag in iCloud Drive. Wil je oude database verplaatsen naar iCloud Drive?"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Detectamos que está instalando o FSNotes da Mac App Store com armazenamento padrão no iCloud Drive, deseja mover o banco de dados antigo no iCloud Drive?"
+            "value" : "Detectamos que está instalando o 100note da Mac App Store com armazenamento padrão no iCloud Drive, deseja mover o banco de dados antigo no iCloud Drive?"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Detectamos que está a instalar o FSNotes  através da Mac App Store com o armazenamento por defeito no iCloud Drive, deseja mover a base de dados antiga para o iCloud Drive?"
+            "value" : "Detectamos que está a instalar o 100note  através da Mac App Store com o armazenamento por defeito no iCloud Drive, deseja mover a base de dados antiga para o iCloud Drive?"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Мы обнаружили, что вы установили FSNotes из Mac App Store с хранилищем по умолчанию в iCloud Drive. Хотите ли вы перенести старую базу данных в iCloud  Drive?"
+            "value" : "Мы обнаружили, что вы установили 100note из Mac App Store с хранилищем по умолчанию в iCloud Drive. Хотите ли вы перенести старую базу данных в iCloud  Drive?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FSNotes'u Mac App Store'dan iCloud Drive'daki varsayılan depolama alanıyla yüklediğinizi tespit ettik, eski veritabanını iCloud Drive'a taşımak ister misiniz?"
+            "value" : "100note'u Mac App Store'dan iCloud Drive'daki varsayılan depolama alanıyla yüklediğinizi tespit ettik, eski veritabanını iCloud Drive'a taşımak ister misiniz?"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ми виявили, що ви встановили FSNotes з Mac App Store із зберіганням за замовчуванням в iCloud Drive, хочете перенести стару базу даних в iCloud Drive?"
+            "value" : "Ми виявили, що ви встановили 100note з Mac App Store із зберіганням за замовчуванням в iCloud Drive, хочете перенести стару базу даних в iCloud Drive?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我们检测到您是从 Mac App Store 安装的 FSNotes，数据默认存储在 iCloud 云盘，您想移动 iCloud 云盘中的旧数据库吗？"
+            "value" : "我们检测到您是从 Mac App Store 安装的 100note，数据默认存储在 iCloud 云盘，您想移动 iCloud 云盘中的旧数据库吗？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我們偵測到您從 Mac App Store 安裝了 FSNotes，且預設儲存空間為 iCloud 雲碟 。您是否要將舊的資料庫移動至iCloud 雲碟 ?"
+            "value" : "我們偵測到您從 Mac App Store 安裝了 100note，且預設儲存空間為 iCloud 雲碟 。您是否要將舊的資料庫移動至iCloud 雲碟 ?"
           }
         }
       }

@@ -487,7 +487,7 @@ public class Project: NSObject {
             return "Trash"
         }
         
-        return "FSNotes › \(label)"
+        return "100note › \(label)"
     }
 
     public func getRelativePath() -> String? {

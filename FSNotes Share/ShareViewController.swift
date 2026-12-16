@@ -13,7 +13,7 @@ final class ShareViewController: NSViewController {
     private var saveTask: Task<Void, Never>?
 
     override func loadView() {
-        let title = NSTextField(labelWithString: "FSNotes")
+        let title = NSTextField(labelWithString: "100note")
         title.font = .systemFont(ofSize: 17, weight: .semibold)
         status.textColor = .secondaryLabelColor
         status.preferredMaxLayoutWidth = 350
