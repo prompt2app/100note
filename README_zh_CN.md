@@ -3,12 +3,24 @@
 [English](README.md)
 [繁體中文](README_zh_TW.md)
 
-**100note（百记）** 是一款 Mac 上的 Markdown 笔记软件，基于 Oleksandr Hlushchenko 的开源项目 [FSNotes](https://github.com/glushchenko/fsnotes)（MIT 许可）改进。笔记就是你自己文件夹里的普通 `.md` 文件。
+**100note（百记）** 是一款 Mac 上的 Markdown 笔记软件，基于 Oleksandr Hlushchenko 的开源项目 [FSNotes](https://github.com/glushchenko/fsnotes)（MIT 许可）改进。笔记就是你自己文件夹里的普通 `.md` 文件，可以用任何编辑器打开，用什么方式同步都行。
 
-相对 FSNotes 的改动：
+![100note](100note-assets/screenshot-zh.png)
 
-- 笔记列表里，选中文件夹下子文件夹中的笔记会标出所在子文件夹（`📁 子文件夹 ·`），和直接放在这个文件夹里的笔记一眼就能分开。
-- 换了名字、图标和 bundle ID，可以和 FSNotes 同时安装。
+## 相对 FSNotes 优化了什么
+
+| | FSNotes | 100note |
+|---|---|---|
+| **子文件夹里的笔记** | 选中一个文件夹后，它的子文件夹里的笔记会混在列表里，分不清哪些是这个文件夹自己的。 | 子文件夹里的笔记会标出所在路径，比如 `📁 服务器 ·`、`📁 项目资料/需求文档 ·`；没有标记的就是这个文件夹自己的笔记。 |
+| **能和 FSNotes 同时装** | — | 有自己的名字、图标和 bundle ID（`com.prompt2app.100note`），设置也分开存，两个软件装在一起互不影响。 |
+| **中文界面** | 新加的「隐藏 Markdown 语法」选项在中文界面显示英文。 | 补上了简体和繁体中文翻译。 |
+
+其它功能和 FSNotes 一样。有两个很好用但不容易发现的：
+
+- **代码块快捷键**：选中文字按 **⌃⌘C**（Control+Command+C）包成 ```` ``` ```` 代码块，没选中就插入一个空代码块；**⇧⌘C** 是行内代码。
+- **编辑时直接看渲染效果**：「偏好设置 → 编辑器 → 隐藏 Markdown 语法」默认打开，编辑时标题、粗体、代码块直接显示成渲染后的样子，`#`、`**`、```` ``` ```` 这些符号会藏起来。
+
+**从 FSNotes 换过来**：打开「偏好设置 → 常规」，点「默认存储」旁边的「更改」，选 FSNotes 用的那个笔记文件夹，原来的笔记和文件夹都在。
 
 下载：[prompt2app.cn](https://prompt2app.cn)
 

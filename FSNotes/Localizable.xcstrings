@@ -6405,6 +6405,18 @@
             "state" : "translated",
             "value" : "Приховувати Markdown-синтаксис"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏 Markdown 语法"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱藏 Markdown 語法"
+          }
         }
       }
     },

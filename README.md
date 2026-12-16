@@ -2,12 +2,24 @@
 
 [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)
 
-**100note** is a Markdown note app for Mac, based on the open-source [FSNotes](https://github.com/glushchenko/fsnotes) by Oleksandr Hlushchenko (MIT License). Notes are plain `.md` files in your own folders.
+**100note** is a Markdown note app for Mac, based on the open-source [FSNotes](https://github.com/glushchenko/fsnotes) by Oleksandr Hlushchenko (MIT License). Notes are plain `.md` files in your own folders, so you can open them with any editor and sync them however you like.
 
-Changes from FSNotes:
+![100note](100note-assets/screenshot-en.png)
 
-- The notes list marks notes that live in a subfolder of the selected folder (`📁 subfolder ·`), so you can tell them apart from notes in the folder itself.
-- New name, icon and bundle ID, so it can run side by side with FSNotes.
+## What's improved over FSNotes
+
+| | FSNotes | 100note |
+|---|---|---|
+| **Notes from subfolders** | When a folder is selected, notes from its subfolders show up mixed in with its own notes, and you can't tell which is which. | Notes from a subfolder are marked with the subfolder's path, e.g. `📁 Servers ·` or `📁 Projects/Specs ·`. Notes without a mark are in the selected folder itself. |
+| **Runs side by side** | — | Own name, icon and bundle ID (`com.prompt2app.100note`), with separate settings, so it can be installed next to FSNotes without either one touching the other. |
+| **Chinese UI** | The new *Hide Markdown syntax* option shows in English in the Chinese UI. | Translated to Simplified and Traditional Chinese. |
+
+Everything else works like FSNotes. Two features worth knowing:
+
+- **Code block shortcut**: select text and press **⌃⌘C** to wrap it in a ```` ``` ```` block (or insert an empty one). **⇧⌘C** makes inline code.
+- **See formatting while you type**: with *Settings → Editor → Hide Markdown syntax* on (default), headings, bold and code blocks are shown formatted while you edit, without the `#`, `**` and ```` ``` ```` marks.
+
+**Moving from FSNotes**: open *Settings → General*, click *Change* next to the default storage, and choose the folder FSNotes uses for its notes. All your notes and folders show up as they are.
 
 Download: [prompt2app.dev](https://prompt2app.dev)
 

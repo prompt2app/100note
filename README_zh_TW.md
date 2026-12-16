@@ -1,4 +1,22 @@
-# FSNotes
+# 100note <sub><sup>百記</sup></sub>
+
+[English](README.md) · [简体中文](README_zh_CN.md)
+
+**100note（百記）** 是一款 Mac 上的 Markdown 筆記軟體，基於 Oleksandr Hlushchenko 的開源專案 [FSNotes](https://github.com/glushchenko/fsnotes)（MIT 授權）改進。
+
+![100note](100note-assets/screenshot-zh.png)
+
+## 相對 FSNotes 優化了什麼
+
+- **子資料夾裡的筆記**：選中一個資料夾後，子資料夾裡的筆記會標出所在路徑（例如 `📁 伺服器 ·`），沒有標記的就是這個資料夾自己的筆記。
+- **中文介面**：新加的「隱藏 Markdown 語法」選項補上了中文翻譯。
+- **能和 FSNotes 同時安裝**：有自己的名稱、圖示和 bundle ID，設定分開儲存，互不影響。
+
+---
+
+以下是 FSNotes 原 README。
+
+## FSNotes
 
 [English](README.md)
 [简体中文](README_zh_CN.md)
