@@ -565,9 +565,6 @@ class ViewController: EditorViewController,
     }
 
     private func configureSidebarAppearance() {
-        // 100note: a quick click on the next folder up/down must select it, not start dragging the folder
-        sidebarOutlineView.verticalMotionCanBeginDrag = false
-
         if !UserDefaultsManagement.liquidGlass {
             // FSNotes 7.3 sidebar: window background, regular selection
             sidebarScrollView.backgroundColor = .windowBackgroundColor
