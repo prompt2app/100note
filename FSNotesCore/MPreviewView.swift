@@ -43,6 +43,9 @@ class MPreviewView: WKWebView, WKUIDelegate, WKNavigationDelegate {
         
         let handlerScroll = PreviewScrollHandler(note: note)
         userContentController.add(handlerScroll, name: "scrollPosition")
+#if os(OSX)
+        userContentController.add(PreviewEditHereHandler(), name: "editHere")
+#endif
 
         let configuration = WKWebViewConfiguration()
         configuration.userContentController = userContentController

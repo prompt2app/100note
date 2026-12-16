@@ -7,6 +7,7 @@
 //
 
 import AppKit
+import WebKit
 
 class MPreviewContainerView: NSView {
     
@@ -416,3 +417,54 @@ class MPreviewContainerView: NSView {
         webView.evaluateJavaScript("scrollToSourceLine(\(line));", completionHandler: nil)
     }
 }
+
+// MARK: - 100note: double-click in the preview to edit that spot
+
+class PreviewEditHereHandler: NSObject, WKScriptMessageHandler {
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let body = message.body as? [String: Any],
+              let line = (body["line"] as? NSNumber)?.intValue,
+              let webView = message.webView else { return }
+        let endLine = (body["endLine"] as? NSNumber)?.intValue ?? line
+        let word = (body["word"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+
+        let controllers = NSApp.windows.compactMap { $0.contentViewController as? EditorViewController }
+        guard let vc = controllers.first(where: { $0.vcEditor?.markdownView?.webView === webView }),
+              let editor = vc.vcEditor, editor.isPreviewEnabled() else { return }
+
+        vc.togglePreview(self)
+
+        // Wait for the editor to be filled and its own scroll restore to finish
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            guard let note = editor.note, !editor.isPreviewEnabled() else { return }
+            let source = editor.string as NSString
+            let rendered = note.cleanMetaData(content: note.content.string)
+            let offset = note.content.string.components(separatedBy: "\n").count - rendered.components(separatedBy: "\n").count
+
+            // Character range of source lines [line, endLine] (1-based, after front matter)
+            func start(ofLine n: Int) -> Int {
+                var location = 0, current = 1
+                while current < n, location < source.length {
+                    let r = source.lineRange(for: NSRange(location: location, length: 0))
+                    location = NSMaxRange(r); current += 1
+                }
+                return min(location, source.length)
+            }
+            let blockStart = start(ofLine: line + offset)
+            let blockEnd = NSMaxRange(source.lineRange(for: NSRange(location: min(start(ofLine: endLine + offset), source.length), length: 0)))
+            let block = NSRange(location: blockStart, length: max(0, blockEnd - blockStart))
+
+            var target = NSRange(location: blockStart, length: 0)
+            if !word.isEmpty, word.count <= 200 {
+                let found = source.range(of: word, options: [], range: block)
+                if found.location != NSNotFound { target = found }
+            }
+
+            editor.window?.makeFirstResponder(editor)
+            editor.setSelectedRange(target)
+            editor.scrollRangeToVisible(target)
+            editor.showFindIndicator(for: target.length > 0 ? target : NSRange(location: target.location, length: min(1, source.length - target.location)))
+        }
+    }
+}
+

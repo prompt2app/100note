@@ -101,6 +101,18 @@
             restorePreviewScrollPosition(0, window.scrollY + block.rect.top + fraction * block.rect.height);
         }
 
+        // 100note: double-click a paragraph, list item or table row to edit it in the source
+        document.addEventListener('dblclick', function (event) {
+            if (!window.webkit || !window.webkit.messageHandlers.editHere) return;
+            if (event.target.closest('a, input, img, button')) return;
+            const node = event.target.closest('[data-sourcepos]');
+            if (!node) return;
+            const position = node.dataset.sourcepos.match(/^(\d+):\d+-(\d+):\d+$/);
+            if (!position) return;
+            const word = (document.getSelection().toString() || '').trim();
+            window.webkit.messageHandlers.editHere.postMessage({ line: Number(position[1]), endLine: Number(position[2]), word: word });
+        });
+
         function getElementsByText(str, tag = 'h1') {
             return Array.prototype.slice.call(document.getElementsByTagName(tag)).filter(el => el.textContent.trim() === str.trim());
         }
