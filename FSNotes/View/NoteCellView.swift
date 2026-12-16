@@ -183,22 +183,8 @@ class NoteCellView: NSTableCellView {
     private var rawPreview: String?
     private var isInSelectedFolder = false
 
-    private static let ruleLineRegex = try? NSRegularExpression(pattern: "(?<!\\S)([-*_=~])\\1{2,}(?!\\S)")
-
-    /// Drop markdown separator lines (----, ****, ====) from the list preview.
-    static func stripRuleLines(_ text: String) -> String {
-        guard text.contains("---") || text.contains("***") || text.contains("===")
-                || text.contains("___") || text.contains("~~~"),
-              let regex = ruleLineRegex else { return text }
-
-        let range = NSRange(text.startIndex..., in: text)
-        return regex.stringByReplacingMatches(in: text, range: range, withTemplate: "")
-            .split(whereSeparator: { $0 == " " }).joined(separator: " ")
-            .trimmingCharacters(in: .whitespaces)
-    }
-
     func applyPreviewAttributes(_ maximumNumberOfLines: Int = 1) {
-        let string = NoteCellView.stripRuleLines(rawPreview ?? preview.stringValue)
+        let string = PlainMarkdown.plain(rawPreview ?? preview.stringValue)
         let fontName = UserDefaultsManagement.noteFont.fontName
 
         let previewFontSize = CGFloat(UserDefaultsManagement.previewFontSize)
@@ -453,7 +439,7 @@ class NoteCellView: NSTableCellView {
 
     public func attachHeaders(note: Note) {
         if let title = note.getTitle() {
-            self.name.stringValue = title
+            self.name.stringValue = PlainMarkdown.plain(title)
             self.preview.stringValue = note.preview
         } else {
             self.name.stringValue = ""
@@ -474,5 +460,36 @@ class NoteCellView: NSTableCellView {
               let selected = vc.sidebarOutlineView?.getSelectedProject() else { return false }
 
         return note.project === selected
+    }
+}
+
+// MARK: - 100note: notes list shows markdown as plain text
+
+
+enum PlainMarkdown {
+    private static func rx(_ p: String) -> NSRegularExpression { try! NSRegularExpression(pattern: p) }
+    private static let rules: [(NSRegularExpression, String)] = [
+        (rx("!?\\[([^\\]]*)\\]\\([^)]*\\)"), "$1"),                 // [text](url) → text
+        (rx("\\|?[ \\t]*:?-{3,}:?[ \\t]*(\\|[ \\t]*:?-{3,}:?[ \\t]*)+\\|?"), " "), // |---|---| table separator
+        (rx("(?<!\\S)([-*_=~])\\1{2,}(?!\\S)"), " "),               // ---- / **** lines
+        (rx("\\*\\*(.+?)\\*\\*"), "$1"),
+        (rx("__(.+?)__"), "$1"),
+        (rx("~~(.+?)~~"), "$1"),
+        (rx("`+([^`]+?)`+"), "$1"),
+        (rx("(^|\\s)#{1,6}(?=\\s)"), "$1"),                         // # heading marks
+        (rx("(^|\\s)>(?=\\s)"), "$1"),                              // > quote
+        (rx("(^|\\s)[-*](?=\\s)"), "$1"),                           // - list item
+        (rx("(^|\\s)\\[[ xX]\\](?=\\s)"), "$1"),                    // [ ] / [x] task
+        (rx("\\s*\\|\\s*"), "  "),                                  // table cell pipes
+    ]
+
+    /// Markdown shown as plain text for the notes list (title and preview).
+    static func plain(_ text: String) -> String {
+        guard text.rangeOfCharacter(from: CharacterSet(charactersIn: "|`*_~#>-[=")) != nil else { return text }
+        var s = text
+        for (regex, template) in rules {
+            s = regex.stringByReplacingMatches(in: s, range: NSRange(s.startIndex..., in: s), withTemplate: template)
+        }
+        return s.split(whereSeparator: { $0 == " " }).joined(separator: " ").trimmingCharacters(in: .whitespaces)
     }
 }
