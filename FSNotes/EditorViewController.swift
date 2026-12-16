@@ -265,6 +265,13 @@ class EditorViewController: NSViewController, NSTextViewDelegate, NSMenuItemVali
         return view.window?.firstResponder?.isKind(of: responder) == true
     }
     
+    /// Keyboard focus is in the rendered preview (the web view or one of its subviews).
+    func isPreviewFocused() -> Bool {
+        guard let preview = vcEditor?.markdownView,
+              let responder = view.window?.firstResponder as? NSView else { return false }
+        return responder === preview || responder.isDescendant(of: preview)
+    }
+
     private func isOpenedInNewWindow() -> Bool {
         return NSApplication.shared.keyWindow?.contentViewController?.isKind(of: NoteViewController.self) == true
     }
@@ -341,7 +348,7 @@ class EditorViewController: NSViewController, NSTextViewDelegate, NSMenuItemVali
         }
         
         if isFirstResponder(responder: NotesTableView.self) ||
-            isFirstResponder(responder: EditTextView.self) {
+            isFirstResponder(responder: EditTextView.self) || isPreviewFocused() {
             vc.renameMenu(sender)
             return
         }

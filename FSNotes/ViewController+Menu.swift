@@ -34,7 +34,7 @@ extension ViewController {
         
         // Notes
         let isFirstResponder = evc.view.window?.firstResponder?.isKind(of: NotesTableView.self) == true
-        let isFirstEditor = evc.view.window?.firstResponder?.isKind(of: EditTextView.self) == true
+        let isFirstEditor = evc.view.window?.firstResponder?.isKind(of: EditTextView.self) == true || evc.isPreviewFocused() // 100note: focus in the preview counts as the editor
         let isOpenedWindow = NSApplication.shared.keyWindow?.contentViewController?.isKind(of: NoteViewController.self) == true
         
         let notes = vc.getSelectedNotes()
