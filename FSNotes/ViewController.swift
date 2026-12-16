@@ -1585,9 +1585,10 @@ class ViewController: EditorViewController,
         self.searchQueue.cancelAllOperations()
 
         let query = storage.searchQuery
-        let operation = BlockOperation()
-        operation.addExecutionBlock { [weak self] in
-            guard let self = self else {return}
+
+        // Filter + sort. Returns nil when cancelled.
+        let collect: (BlockOperation) -> [Note]? = { [weak self] operation in
+            guard let self = self else { return nil }
 
             let projects = query.projects
             for project in projects {
@@ -1599,46 +1600,70 @@ class ViewController: EditorViewController,
 
             for note in source {
                 if operation.isCancelled {
-                    completion()
-                    return
+                    return nil
                 }
 
                 if query.isFit(note: note) {
                     notes.append(note)
                 }
             }
-            
-            let orderedNotesList = self.storage.sortNotes(noteList: notes, operation: operation, query: query)
+
+            return self.storage.sortNotes(noteList: notes, operation: operation, query: query)
+        }
+
+        // NotesTableView owns AppKit state and its backing array must only
+        // be read or mutated on the main thread.
+        let apply: ([Note]) -> Void = { [weak self] orderedNotesList in
+            guard let self = self else { return }
+
+            if orderedNotesList == self.notesTableView.getNoteList() {
+                // Same notes, but the selected folder may differ: refresh subfolder labels
+                self.notesTableView.refreshVisibleHeaders()
+
+                // Important for cleanSearchAndEditArea completion handling.
+                completion()
+                return
+            }
+
+            if orderedNotesList.isEmpty {
+                self.editor.clear()
+            }
+
+            // Preserve selection if search finishes after a click on a result.
+            let selectedNotes = self.notesTableView.getSelectedNotes() ?? []
+            let selectedIndexes = IndexSet(orderedNotesList.indices.filter { index in
+                selectedNotes.contains { $0 === orderedNotesList[index] }
+            })
+
+            self.notesTableView.setNoteList(notes: orderedNotesList)
+            self.notesTableView.reloadData()
+            self.notesTableView.selectRowIndexes(selectedIndexes, byExtendingSelection: false)
+            self.updateNotesCounter()
+            completion()
+        }
+
+        // Small libraries: filtering takes about a millisecond, so do it right away on the
+        // main thread instead of hopping to a background queue and back (saves a frame).
+        // Any operation still running was cancelled above and will drop its result.
+        if Thread.isMainThread && storage.noteList.count <= 2000 {
+            if let list = collect(BlockOperation()) {
+                apply(list)
+            } else {
+                completion()
+            }
+            return
+        }
+
+        let operation = BlockOperation()
+        operation.addExecutionBlock {
+            guard let orderedNotesList = collect(operation) else {
+                completion()
+                return
+            }
 
             DispatchQueue.main.async {
                 guard !operation.isCancelled else { return }
-
-                // NotesTableView owns AppKit state and its backing array must only
-                // be read or mutated on the main thread.
-                if orderedNotesList == self.notesTableView.getNoteList() {
-                    // Same notes, but the selected folder may differ: refresh subfolder labels
-                    self.notesTableView.refreshVisibleHeaders()
-
-                    // Important for cleanSearchAndEditArea completion handling.
-                    completion()
-                    return
-                }
-
-                if orderedNotesList.isEmpty {
-                    self.editor.clear()
-                }
-
-                // Preserve selection if search finishes after a click on a result.
-                let selectedNotes = self.notesTableView.getSelectedNotes() ?? []
-                let selectedIndexes = IndexSet(orderedNotesList.indices.filter { index in
-                    selectedNotes.contains { $0 === orderedNotesList[index] }
-                })
-
-                self.notesTableView.setNoteList(notes: orderedNotesList)
-                self.notesTableView.reloadData()
-                self.notesTableView.selectRowIndexes(selectedIndexes, byExtendingSelection: false)
-                self.updateNotesCounter()
-                completion()
+                apply(orderedNotesList)
             }
         }
         

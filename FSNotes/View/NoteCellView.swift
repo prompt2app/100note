@@ -67,6 +67,12 @@ class NoteCellView: NSTableCellView {
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
 
+        // Only drawing here: changing fonts, images, constraints or visibility inside draw()
+        // forces extra layout and display passes and makes the list slow to switch.
+    }
+
+    /// Applies fonts, visibility and preview layout. Called once when the cell is configured.
+    public func applyStaticStyle() {
         renderPin()
 
         if let descriptor = date.font?.fontDescriptor {
@@ -153,7 +159,9 @@ class NoteCellView: NSTableCellView {
         if frameY >= 0 {
             let y = CGFloat(Int(frameY))
             adjustTopMargin(margin: y)
-            UserDefaultsManagement.cellViewFrameOriginY = y
+            if UserDefaultsManagement.cellViewFrameOriginY != y {
+                UserDefaultsManagement.cellViewFrameOriginY = y
+            }
         }
 
         // apply font and max lines numbers
@@ -205,10 +213,21 @@ class NoteCellView: NSTableCellView {
         return true
     }
 
+    private static var symbolCache = [String: NSImage]()
+
+    /// SF Symbol images are created once and shared by all rows.
+    static func symbol(_ name: String) -> NSImage? {
+        if let image = symbolCache[name] { return image }
+        guard let image = NSImage(systemSymbolName: name, accessibilityDescription: nil) else { return nil }
+        image.isTemplate = true
+        symbolCache[name] = image
+        return image
+    }
+
     func renderPin() {
-        if let value = objectValue, let note = value as? Note  {
+        if let note = self.note ?? (objectValue as? Note) {
             if note.isPublished() {
-                if #available(macOS 12.0, *), let image = NSImage(systemSymbolName: "globe", accessibilityDescription: nil) {
+                if #available(macOS 12.0, *), let image = NoteCellView.symbol("globe") {
                     pin.image = image
                     pin.image?.isTemplate = true
                     pin.contentTintColor = .controlAccentColor
@@ -222,14 +241,14 @@ class NoteCellView: NSTableCellView {
                 pin.isHidden = false
             } else if note.isEncrypted() {
                 let systemName = note.isUnlocked() ? "lock.open" : "lock"
-                if let image = NSImage(systemSymbolName: systemName, accessibilityDescription: nil) {
+                if let image = NoteCellView.symbol(systemName) {
                     pin.image = image
                     pin.image?.isTemplate = true
                     pin.contentTintColor = .controlAccentColor
                 }
                 pin.isHidden = false
             } else {
-                if #available(macOS 12.0, *), let image = NSImage(systemSymbolName: "pin", accessibilityDescription: nil) {
+                if #available(macOS 12.0, *), let image = NoteCellView.symbol("pin") {
                     pin.image = image
                     pin.image?.isTemplate = true
                     pin.contentTintColor = .controlAccentColor

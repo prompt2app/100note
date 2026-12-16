@@ -188,6 +188,17 @@ class NotesTableView: NSTableView,
     func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
         return NoteRowView()
     }
+
+    // Cell views taken back from removed rows. NSTableView does not reuse them here
+    // (row views are created fresh), and decoding a cell from the storyboard is slow.
+    private var cellPool = [NoteCellView]()
+
+    func tableView(_ tableView: NSTableView, didRemove rowView: NSTableRowView, forRow row: Int) {
+        guard let cell = rowView.view(atColumn: 0) as? NoteCellView else { return }
+        if cellPool.count < 64 {
+            cellPool.append(cell)
+        }
+    }
     
     // Populate table data
     func numberOfRows(in tableView: NSTableView) -> Int {
@@ -411,7 +422,13 @@ class NotesTableView: NSTableView,
     }
     
     func makeCell(note: Note) -> NoteCellView {
-        let cell = makeView(withIdentifier: NSUserInterfaceItemIdentifier(rawValue: "NoteCellView"), owner: self) as! NoteCellView
+        let cell: NoteCellView
+        if let pooled = cellPool.popLast() {
+            pooled.prepareForReuse()
+            cell = pooled
+        } else {
+            cell = makeView(withIdentifier: NSUserInterfaceItemIdentifier(rawValue: "NoteCellView"), owner: self) as! NoteCellView
+        }
 
         cell.imageKeys = []
         cell.timestamp = nil
@@ -426,6 +443,7 @@ class NotesTableView: NSTableView,
         cell.configure(note: note)
         cell.loadImagesPreview()
         cell.attachHeaders(note: note)
+        cell.applyStaticStyle()
 
         return cell
     }
@@ -674,7 +692,7 @@ class NotesTableView: NSTableView,
             cell.loadImagesPreview(position: i, urls: urls)
             cell.attachHeaders(note: note)
             cell.renderPin()
-            cell.applyPreviewStyle()
+            cell.applyStaticStyle()
         }
     }
     
@@ -725,7 +743,7 @@ class NotesTableView: NSTableView,
             guard row < noteList.count,
                   let cell = view(atColumn: 0, row: row, makeIfNecessary: false) as? NoteCellView else { continue }
             cell.attachHeaders(note: noteList[row])
-            cell.applyPreviewStyle()
+            cell.applyStaticStyle()
         }
     }
 
