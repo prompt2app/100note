@@ -183,8 +183,22 @@ class NoteCellView: NSTableCellView {
     private var rawPreview: String?
     private var isInSelectedFolder = false
 
+    private static let ruleLineRegex = try? NSRegularExpression(pattern: "(?<!\\S)([-*_=~])\\1{2,}(?!\\S)")
+
+    /// Drop markdown separator lines (----, ****, ====) from the list preview.
+    static func stripRuleLines(_ text: String) -> String {
+        guard text.contains("---") || text.contains("***") || text.contains("===")
+                || text.contains("___") || text.contains("~~~"),
+              let regex = ruleLineRegex else { return text }
+
+        let range = NSRange(text.startIndex..., in: text)
+        return regex.stringByReplacingMatches(in: text, range: range, withTemplate: "")
+            .split(whereSeparator: { $0 == " " }).joined(separator: " ")
+            .trimmingCharacters(in: .whitespaces)
+    }
+
     func applyPreviewAttributes(_ maximumNumberOfLines: Int = 1) {
-        let string = rawPreview ?? preview.stringValue
+        let string = NoteCellView.stripRuleLines(rawPreview ?? preview.stringValue)
         let fontName = UserDefaultsManagement.noteFont.fontName
 
         let previewFontSize = CGFloat(UserDefaultsManagement.previewFontSize)
