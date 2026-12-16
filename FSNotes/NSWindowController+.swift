@@ -25,4 +25,17 @@ extension NSWindowController {
             }
         }
     }
+
+    /// Title bar double-click, following System Settings › Desktop & Dock.
+    /// Newer macOS stores "Fill" instead of "Maximize"; a missing value means zoom.
+    public func handleTitleBarDoubleClick() {
+        switch UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") {
+        case "Minimize":
+            window?.performMiniaturize(nil)
+        case "None", "No Action":
+            break
+        default:
+            maximizeWindow()
+        }
+    }
 }

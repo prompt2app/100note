@@ -1287,19 +1287,7 @@ class ViewController: EditorViewController,
             return
         }
 
-        if let md = AppDelegate.mainWindowController {
-            if let actionOnDoubleClick = UserDefaults.standard.object(forKey: "AppleActionOnDoubleClick") as? String {
-
-                switch actionOnDoubleClick {
-                case "Maximize":
-                    md.maximizeWindow()
-                case "Minimize":
-                    md.window?.performMiniaturize(nil)
-                default:
-                    break
-                }
-            }
-        }
+        AppDelegate.mainWindowController?.handleTitleBarDoubleClick()
     }
 
     @IBAction func toggleNoteList(_ sender: Any) {
