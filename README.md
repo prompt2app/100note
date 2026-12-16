@@ -10,7 +10,7 @@
 
 | | FSNotes | 100note |
 |---|---|---|
-| **Notes from subfolders** | When a folder is selected, notes from its subfolders show up mixed in with its own notes, and you can't tell which is which. | Notes from a subfolder are marked with the subfolder's path, e.g. `📁 Servers ·` or `📁 Projects/Specs ·`. Notes without a mark are in the selected folder itself. |
+| **Notes from subfolders** | When a folder is selected, notes from its subfolders show up mixed in with its own notes, and you can't tell which is which. | Notes that sit directly in the selected folder get a small folder icon in front of the preview. Notes without the icon come from its subfolders. |
 | **Runs side by side** | — | Own name, icon and bundle ID (`com.prompt2app.100note`), with separate settings, so it can be installed next to FSNotes without either one touching the other. |
 | **Chinese UI** | The new *Hide Markdown syntax* option shows in English in the Chinese UI. | Translated to Simplified and Traditional Chinese. |
 
