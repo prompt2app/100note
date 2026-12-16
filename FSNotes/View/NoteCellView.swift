@@ -62,6 +62,8 @@ class NoteCellView: NSTableCellView {
         name.stringValue = ""
         preview.stringValue = ""
         date.stringValue = ""
+        rawPreview = nil
+        isInSelectedFolder = false
     }
     
     override func draw(_ dirtyRect: NSRect) {
@@ -168,8 +170,21 @@ class NoteCellView: NSTableCellView {
         applyPreviewAttributes(numberOfLines)
     }
     
+    override var backgroundStyle: NSView.BackgroundStyle {
+        didSet {
+            // Re-tint the folder icon when the row gets or loses selection
+            if isInSelectedFolder, backgroundStyle != oldValue, preview.maximumNumberOfLines > 0 {
+                applyPreviewAttributes(preview.maximumNumberOfLines)
+            }
+        }
+    }
+
+    /// Preview text without the icon, and whether the note sits directly in the selected folder.
+    private var rawPreview: String?
+    private var isInSelectedFolder = false
+
     func applyPreviewAttributes(_ maximumNumberOfLines: Int = 1) {
-        let string = preview.stringValue
+        let string = rawPreview ?? preview.stringValue
         let fontName = UserDefaultsManagement.noteFont.fontName
 
         let previewFontSize = CGFloat(UserDefaultsManagement.previewFontSize)
@@ -185,12 +200,46 @@ class NoteCellView: NSTableCellView {
         ]
 
         if maximumNumberOfLines > 0 {
-            preview.attributedStringValue = NSAttributedString.init(string: string, attributes: attribs)
+            preview.attributedStringValue = previewString(string, attributes: attribs, font: font)
             preview.maximumNumberOfLines = maximumNumberOfLines
         } else {
             preview.attributedStringValue = NSAttributedString()
             preview.maximumNumberOfLines = -1
         }
+    }
+
+    private func previewString(_ string: String, attributes: [NSAttributedString.Key: Any], font: NSFont) -> NSAttributedString {
+        guard isInSelectedFolder else {
+            return NSAttributedString(string: string, attributes: attributes)
+        }
+
+        let result = NSMutableAttributedString()
+
+        let config = NSImage.SymbolConfiguration(pointSize: font.pointSize, weight: .regular)
+        if let symbol = NSImage(systemSymbolName: "folder", accessibilityDescription: nil)?.withSymbolConfiguration(config) {
+            // Tint by hand so the icon matches the text, white on a selected (blue) row.
+            let color: NSColor = backgroundStyle == .emphasized
+                ? .alternateSelectedControlTextColor
+                : (preview.textColor ?? .secondaryLabelColor)
+            let image = NSImage(size: symbol.size, flipped: false) { rect in
+                symbol.draw(in: rect)
+                color.set()
+                rect.fill(using: .sourceAtop)
+                return true
+            }
+            let attachment = NSTextAttachment()
+            attachment.image = image
+            let h = font.capHeight + 2
+            attachment.bounds = CGRect(x: 0, y: (font.capHeight - h) / 2, width: image.size.width * h / image.size.height, height: h)
+            let icon = NSMutableAttributedString(attachment: attachment)
+            icon.addAttributes(attributes, range: NSRange(location: 0, length: icon.length))
+            result.append(icon)
+            result.append(NSAttributedString(string: " ", attributes: attributes))
+        }
+
+        result.append(NSAttributedString(string: string, attributes: attributes))
+
+        return result
     }
 
     public func isSelected() -> Bool {
@@ -399,22 +448,16 @@ class NoteCellView: NSTableCellView {
 
         self.date.stringValue = note.getDateForLabel()
 
-        // Mark notes that live in a subfolder of the selected folder
-        if let path = subfolderPath(note: note) {
-            let rest = self.preview.stringValue
-            self.preview.stringValue = rest.isEmpty ? "📁 \(path)" : "📁 \(path) · \(rest)"
-        }
+        // Notes that live directly in the selected folder (not in a subfolder) get an icon
+        // in front of the preview (drawn by applyPreviewAttributes)
+        rawPreview = self.preview.stringValue
+        isInSelectedFolder = isDirectlyInSelectedFolder(note: note)
     }
 
-    private func subfolderPath(note: Note) -> String? {
+    private func isDirectlyInSelectedFolder(note: Note) -> Bool {
         guard let vc = ViewController.shared(),
-              let selected = vc.sidebarOutlineView?.getSelectedProject(),
-              note.project !== selected else { return nil }
+              let selected = vc.sidebarOutlineView?.getSelectedProject() else { return false }
 
-        let base = selected.url.standardizedFileURL.path
-        let folder = note.project.url.standardizedFileURL.path
-        guard folder.hasPrefix(base + "/") else { return nil }
-
-        return String(folder.dropFirst(base.count + 1))
+        return note.project === selected
     }
 }
