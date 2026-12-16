@@ -123,6 +123,13 @@ class PreferencesUserInterfaceViewController: NSViewController {
 
         NSApp.setActivationPolicy(isEnabled ? .regular : .accessory)
 
+        // 100note: without a Dock icon the menu bar icon is the way back to the window
+        if !isEnabled, !UserDefaultsManagement.showInMenuBar {
+            UserDefaultsManagement.showInMenuBar = true
+            showInMenuBar.state = .on
+            (NSApplication.shared.delegate as? AppDelegate)?.addMenuBar(nil)
+        }
+
         DispatchQueue.main.async {
             NSMenu.setMenuBarVisible(true)
             NSApp.activate(ignoringOtherApps: true)
@@ -136,6 +143,13 @@ class PreferencesUserInterfaceViewController: NSViewController {
 
         if sender.state == .off {
             appDelegate.removeMenuBar(nil)
+
+            // Keep a way back to the window: bring the Dock icon back
+            if !UserDefaultsManagement.showDockIcon {
+                UserDefaultsManagement.showDockIcon = true
+                showDockIcon.state = .on
+                NSApp.setActivationPolicy(.regular)
+            }
             return
         }
 

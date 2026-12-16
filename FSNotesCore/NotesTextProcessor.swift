@@ -109,6 +109,10 @@ public class NotesTextProcessor {
     public static let concealedSyntaxFont = NSAttributedString.Key("concealedSyntaxFont")
     public static let collapsedCodeFence = NSAttributedString.Key("collapsedCodeFence")
     public static let concealedSyntaxHidden = NSAttributedString.Key("concealedSyntaxHidden")
+    // 100note: separator lines drawn as a thin rule, account values with a copy button
+    public static let ruleLine = NSAttributedString.Key("p2aRuleLine")
+    public static let accountValue = NSAttributedString.Key("p2aAccountValue")
+    public static let accountSecret = NSAttributedString.Key("p2aAccountSecret")
 
     static func generateConcealedGlyphs(_ manager: NSLayoutManager, glyphs: UnsafePointer<CGGlyph>,
                                        properties: UnsafePointer<NSLayoutManager.GlyphProperty>,
@@ -447,6 +451,10 @@ public class NotesTextProcessor {
         attributedString.removeAttribute(concealedSyntaxFont, range: paragraphRange)
         attributedString.removeAttribute(concealedSyntaxHidden, range: paragraphRange)
         attributedString.removeAttribute(collapsedCodeFence, range: paragraphRange)
+        attributedString.removeAttribute(ruleLine, range: paragraphRange)
+        attributedString.removeAttribute(accountValue, range: paragraphRange)
+        attributedString.removeAttribute(accountSecret, range: paragraphRange)
+        attributedString.removeAttribute(.kern, range: paragraphRange)
         // Reparse from the body font so removed/split headings cannot retain their size.
         resetFont(attributedString: attributedString, paragraphRange: paragraphRange)
         
@@ -951,7 +959,98 @@ public class NotesTextProcessor {
             concealSyntax(in: attributedString, range: opening)
             concealSyntax(in: attributedString, range: closing)
         }
+
+    #if os(OSX)
+        highlightAccountLines(in: attributedString, paragraphRange: paragraphRange, codeBlockRanges: codeBlockRanges)
+    #endif
     }
+
+    #if os(OSX)
+    // MARK: - 100note: separator lines and account fields
+
+    private static let ruleLineRegex = try! NSRegularExpression(pattern: "^ {0,3}([-*_=~])(?:[ \\t]*\\1){2,}[ \\t]*$")
+
+    private static let accountLabels = "账号|帐号|账户|帐户|用户名|登录名|登录账号|登录帐号|登录账户|密码|登录密码|操作密码|支付密码|交易密码|口令|邮箱|手机号|手机|密钥|秘钥|api ?key|access ?key|secret ?key|app ?secret|token|secret|username|user|login|account|password|passwd|pwd|e-?mail"
+    private static let accountLabelRegex = try! NSRegularExpression(pattern: "(?:\(accountLabels))[ \\t]*[:：]", options: [.caseInsensitive])
+    private static let accountLineStartRegex = try! NSRegularExpression(pattern: "^[ \\t]*(?:[-*+][ \\t]+)?(?:\(accountLabels))[ \\t]*[:：]", options: [.caseInsensitive])
+    private static let secretLabelRegex = try! NSRegularExpression(pattern: "密码|口令|密钥|秘钥|key|token|secret|pass|pwd", options: [.caseInsensitive])
+
+    private static func lineContent(_ ns: NSString, _ lineRange: NSRange) -> NSRange {
+        var r = lineRange
+        while r.length > 0 {
+            let c = ns.character(at: NSMaxRange(r) - 1)
+            if c == 0x0A || c == 0x0D { r.length -= 1 } else { break }
+        }
+        return r
+    }
+
+    private static func trimmed(_ ns: NSString, _ range: NSRange) -> NSRange {
+        var r = range
+        let ws = CharacterSet.whitespaces
+        while r.length > 0, let u = UnicodeScalar(ns.character(at: r.location)), ws.contains(u) { r.location += 1; r.length -= 1 }
+        while r.length > 0, let u = UnicodeScalar(ns.character(at: NSMaxRange(r) - 1)), ws.contains(u) { r.length -= 1 }
+        return r
+    }
+
+    /// The previous line holds only a label ("账号：") whose value is written on the next line.
+    private static func previousLineIsBareLabel(_ ns: NSString, before location: Int) -> (Bool, Bool) {
+        guard location > 0 else { return (false, false) }
+        let prev = lineContent(ns, ns.lineRange(for: NSRange(location: location - 1, length: 0)))
+        guard prev.length > 0, accountLineStartRegex.firstMatch(in: ns as String, range: prev) != nil else { return (false, false) }
+        let labels = accountLabelRegex.matches(in: ns as String, range: prev)
+        guard let last = labels.last else { return (false, false) }
+        let rest = trimmed(ns, NSRange(location: NSMaxRange(last.range), length: NSMaxRange(prev) - NSMaxRange(last.range)))
+        let secret = secretLabelRegex.firstMatch(in: ns as String, range: last.range) != nil
+        return (rest.length == 0, secret)
+    }
+
+    static func accountButtonSpace(_ fontSize: CGFloat) -> CGFloat {
+        return ceil(fontSize * 1.55) + 14
+    }
+
+    static func highlightAccountLines(in text: NSMutableAttributedString, paragraphRange: NSRange, codeBlockRanges: [NSRange]?) {
+        let ns = text.string as NSString
+        let str = text.string
+        let size = UserDefaultsManagement.noteFont.pointSize
+        let valueFont = NSFont.monospacedSystemFont(ofSize: size, weight: .regular)
+
+        ns.enumerateSubstrings(in: paragraphRange, options: [.byLines, .substringNotRequired]) { _, line, _, _ in
+            guard line.length > 0 else { return }
+            if codeBlockRanges?.contains(where: { NSIntersectionRange($0, line).length > 0 || NSLocationInRange(line.location, $0) }) == true { return }
+
+            // ---- / **** / ==== on their own line
+            if ruleLineRegex.firstMatch(in: str, range: line) != nil {
+                text.addAttribute(ruleLine, value: true, range: line)
+                text.addAttribute(.foregroundColor, value: NSColor.clear, range: line)
+                return
+            }
+
+            func markValue(_ range: NSRange, secret: Bool) {
+                let r = trimmed(ns, range)
+                guard r.length > 0 else { return }
+                text.addAttribute(.font, value: valueFont, range: r)
+                text.addAttribute(accountValue, value: ns.substring(with: r), range: r)
+                // Room for the copy button after the value
+                text.addAttribute(.kern, value: accountButtonSpace(size), range: NSRange(location: NSMaxRange(r) - 1, length: 1))
+                if secret { text.addAttribute(accountSecret, value: true, range: r) }
+            }
+
+            if accountLineStartRegex.firstMatch(in: str, range: line) != nil {
+                let labels = accountLabelRegex.matches(in: str, range: line)
+                for (i, m) in labels.enumerated() {
+                    text.addAttribute(.foregroundColor, value: NSColor.secondaryLabelColor, range: m.range)
+                    let end = i + 1 < labels.count ? labels[i + 1].range.location : NSMaxRange(line)
+                    let secret = secretLabelRegex.firstMatch(in: str, range: m.range) != nil
+                    markValue(NSRange(location: NSMaxRange(m.range), length: end - NSMaxRange(m.range)), secret: secret)
+                }
+                return
+            }
+
+            let (bare, secret) = previousLineIsBareLabel(ns, before: line.location)
+            if bare { markValue(line, secret: secret) }
+        }
+    }
+    #endif
 
     public static func isLink(attributedString: NSAttributedString, range: NSRange) -> Bool {
         return attributedString.attributedSubstring(from: range).attribute(.link, at: 0, effectiveRange: nil) != nil

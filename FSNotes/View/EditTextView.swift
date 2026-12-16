@@ -303,7 +303,17 @@ class EditTextView: NSTextView, NSTextFinderClient, NSSharingServicePickerDelega
         }
 
         let previouslySelectedBlocks = selectedBlocks(in: selectedRanges)
+        let oldCaret = selectedRange
         super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: flag)
+
+        // 100note: a collapsed blank line opens up while the caret is on it
+        if let lm = layoutManager as? LayoutManager, let storage = textStorage {
+            for r in [oldCaret, selectedRange] where r.length == 0 && r.location < storage.length {
+                if (storage.string as NSString).character(at: r.location) == 0x0A {
+                    lm.invalidateLayout(forCharacterRange: NSRange(location: r.location, length: 1), actualCharacterRange: nil)
+                }
+            }
+        }
 
         // Redraw the decoration outside the selection only when a block
         // enters or leaves the selection, including during mouse tracking.
@@ -394,6 +404,26 @@ class EditTextView: NSTextView, NSTextFinderClient, NSSharingServicePickerDelega
 
         if editorViewController?.vcEditor?.isPreviewEnabled() == false {
             self.isEditable = true
+        }
+
+        // 100note: copy button next to account values
+        if let lm = layoutManager as? LayoutManager {
+            let p = convert(event.locationInWindow, from: nil)
+            let point = NSPoint(x: p.x - textContainerInset.width, y: p.y - textContainerInset.height)
+            if let (value, secret, range) = lm.accountValue(atCopyButton: point) {
+                let pb = NSPasteboard.general
+                pb.clearContents()
+                pb.setString(value, forType: .string)
+                lm.markCopied(range)
+                if secret {
+                    // Passwords leave the clipboard after 30 seconds
+                    let count = pb.changeCount
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 30) {
+                        if NSPasteboard.general.changeCount == count { NSPasteboard.general.clearContents() }
+                    }
+                }
+                return
+            }
         }
 
         let range = selectedRange
@@ -576,6 +606,11 @@ class EditTextView: NSTextView, NSTextFinderClient, NSSharingServicePickerDelega
               let textStorage = self.textStorage else { return }
 
         let index = manager.characterIndex(for: properPoint, in: container, fractionOfDistanceBetweenInsertionPoints: nil)
+
+        if let lm = manager as? LayoutManager, lm.accountValue(atCopyButton: properPoint) != nil {
+            NSCursor.pointingHand.set()
+            return
+        }
 
         guard index < textStorage.length else { return }
 

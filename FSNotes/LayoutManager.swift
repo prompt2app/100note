@@ -126,6 +126,7 @@ class LayoutManager: NSLayoutManager, NSLayoutManagerDelegate {
     
     override func drawBackground(forGlyphRange glyphsToShow: NSRange, at origin: CGPoint) {
         drawCodeBlockBackground(forGlyphRange: glyphsToShow, at: origin)
+        drawAccountDecorations(forGlyphRange: glyphsToShow, at: origin)
 
         super.drawBackground(forGlyphRange: glyphsToShow, at: origin)
     }
@@ -224,6 +225,14 @@ class LayoutManager: NSLayoutManager, NSLayoutManagerDelegate {
             return true
         }
 
+        // 100note: a run of blank lines shows as one blank line
+        if isCollapsedBlankLine(characters.location) {
+            lineFragmentRect.pointee.size.height = 3
+            lineFragmentUsedRect.pointee.size.height = 3
+            baselineOffset.pointee = 2
+            return true
+        }
+
         // Get the font for the current range of glyphs
         let currentFont = font(for: glyphRange)
         let fontLineHeight = layoutManager.defaultLineHeight(for: currentFont)
@@ -310,3 +319,107 @@ class LayoutManager: NSLayoutManager, NSLayoutManagerDelegate {
             textContainer: container)
     }
 }
+
+// MARK: - 100note: blank lines, separator lines, account values
+
+extension LayoutManager {
+    /// An empty line right after another empty line (not where the caret is).
+    func isCollapsedBlankLine(_ location: Int) -> Bool {
+        guard let textStorage = textStorage, location >= 2, location < textStorage.length else { return false }
+        let ns = textStorage.string as NSString
+        guard ns.character(at: location) == 0x0A,
+              ns.character(at: location - 1) == 0x0A,
+              ns.character(at: location - 2) == 0x0A else { return false }
+        if let tv = firstTextView, tv.selectedRange.location == location, tv.selectedRange.length == 0 { return false }
+        return !isInCodeBlock(characterIndex: location)
+    }
+
+    func accountValueRect(_ range: NSRange) -> NSRect? {
+        guard let container = textContainers.first else { return nil }
+        let glyphs = glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+        guard glyphs.length > 0 else { return nil }
+        var rect = boundingRect(forGlyphRange: glyphs, in: container)
+        rect.size.width -= NotesTextProcessor.accountButtonSpace(UserDefaultsManagement.noteFont.pointSize)
+        let lineRect = lineFragmentRect(forGlyphAt: NSMaxRange(glyphs) - 1, effectiveRange: nil)
+        let h = min(rect.height, ceil(UserDefaultsManagement.noteFont.pointSize * 1.55))
+        rect.origin.y = lineRect.midY - h / 2
+        rect.size.height = h
+        return rect.insetBy(dx: -4, dy: 0)
+    }
+
+    func copyButtonRect(_ range: NSRange) -> NSRect? {
+        guard let value = accountValueRect(range) else { return nil }
+        let side = value.height
+        return NSRect(x: value.maxX + 4, y: value.minY, width: side, height: side)
+    }
+
+    /// Account value whose copy button is under the point (text container coordinates).
+    func accountValue(atCopyButton point: NSPoint) -> (String, Bool, NSRange)? {
+        guard let textStorage = textStorage, let container = textContainers.first, textStorage.length > 0 else { return nil }
+        let glyph = glyphIndex(for: point, in: container)
+        var lineGlyphs = NSRange()
+        _ = lineFragmentRect(forGlyphAt: glyph, effectiveRange: &lineGlyphs)
+        let chars = characterRange(forGlyphRange: lineGlyphs, actualGlyphRange: nil)
+        var result: (String, Bool, NSRange)?
+        textStorage.enumerateAttribute(NotesTextProcessor.accountValue, in: chars) { value, range, stop in
+            guard let value = value as? String, let button = copyButtonRect(range), button.insetBy(dx: -2, dy: -2).contains(point) else { return }
+            let secret = textStorage.attribute(NotesTextProcessor.accountSecret, at: range.location, effectiveRange: nil) != nil
+            result = (value, secret, range)
+            stop.pointee = true
+        }
+        return result
+    }
+
+    private static var copiedLocation: Int?
+
+    func markCopied(_ range: NSRange) {
+        LayoutManager.copiedLocation = range.location
+        firstTextView?.needsDisplay = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+            if LayoutManager.copiedLocation == range.location { LayoutManager.copiedLocation = nil }
+            self?.firstTextView?.needsDisplay = true
+        }
+    }
+
+    func drawAccountDecorations(forGlyphRange glyphsToShow: NSRange, at origin: CGPoint) {
+        guard let textStorage = textStorage, let container = textContainers.first else { return }
+        let chars = characterRange(forGlyphRange: glyphsToShow, actualGlyphRange: nil)
+        let selected = firstTextView?.selectedRanges.map { $0.rangeValue } ?? []
+
+        textStorage.enumerateAttribute(NotesTextProcessor.ruleLine, in: chars) { value, range, _ in
+            guard value != nil else { return }
+            let glyphs = glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+            guard glyphs.length > 0 else { return }
+            let line = lineFragmentRect(forGlyphAt: glyphs.location, effectiveRange: nil)
+            let pad = container.lineFragmentPadding
+            let y = (origin.y + line.midY).rounded(.down) + 0.5
+            let path = NSBezierPath()
+            path.move(to: NSPoint(x: origin.x + pad, y: y))
+            path.line(to: NSPoint(x: origin.x + container.size.width - pad, y: y))
+            path.lineWidth = 1
+            NSColor.separatorColor.setStroke()
+            path.stroke()
+        }
+
+        textStorage.enumerateAttribute(NotesTextProcessor.accountValue, in: chars) { value, range, _ in
+            guard value != nil, var rect = accountValueRect(range), let button = copyButtonRect(range) else { return }
+            rect = rect.offsetBy(dx: origin.x, dy: origin.y)
+
+            if !selected.contains(where: { NSIntersectionRange($0, range).length > 0 }) {
+                NSColor.quaternaryLabelColor.withAlphaComponent(0.12).setFill()
+                NSBezierPath(roundedRect: rect, xRadius: 4, yRadius: 4).fill()
+            }
+
+            let copied = LayoutManager.copiedLocation == range.location
+            let name = copied ? "checkmark" : "doc.on.doc"
+            let color: NSColor = copied ? .systemGreen : .tertiaryLabelColor
+            let config = NSImage.SymbolConfiguration(pointSize: UserDefaultsManagement.noteFont.pointSize * 0.75, weight: .regular)
+                .applying(NSImage.SymbolConfiguration(paletteColors: [color]))
+            guard let image = NSImage(systemSymbolName: name, accessibilityDescription: nil)?.withSymbolConfiguration(config) else { return }
+            let b = button.offsetBy(dx: origin.x, dy: origin.y)
+            let r = NSRect(x: b.midX - image.size.width / 2, y: b.midY - image.size.height / 2, width: image.size.width, height: image.size.height)
+            image.draw(in: r, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+        }
+    }
+}
+
