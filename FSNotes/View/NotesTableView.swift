@@ -112,8 +112,28 @@ class NotesTableView: NSTableView,
         
         UserDataService.instance.searchTrigger = false
 
+        // 100note: a click that wobbles a few points should not start dragging the note.
+        // Wait until the button is released or the mouse has moved far enough, then let
+        // AppKit handle the click (or the drag) as usual.
+        if event.clickCount == 1, let window = window {
+            let start = event.locationInWindow
+            while let next = window.nextEvent(matching: [.leftMouseDragged, .leftMouseUp]) {
+                if next.type == .leftMouseUp {
+                    window.postEvent(next, atStart: true)
+                    break
+                }
+                let dx = next.locationInWindow.x - start.x, dy = next.locationInWindow.y - start.y
+                if dx * dx + dy * dy >= NotesTableView.dragThreshold * NotesTableView.dragThreshold {
+                    window.postEvent(next, atStart: true)
+                    break
+                }
+            }
+        }
+
         super.mouseDown(with: event)
     }
+
+    private static let dragThreshold: CGFloat = 10
 
     func tableView(_ tableView: NSTableView, shouldSelectRow row: Int) -> Bool {
         if (noteList.indices.contains(row)) {
