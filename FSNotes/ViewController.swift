@@ -875,6 +875,11 @@ class ViewController: EditorViewController,
             return true
         }
 
+        // 100note: typing into a block being edited in the preview goes to that block
+        if let preview = mw.firstResponder as? MPreviewView, preview.isEditingBlock {
+            return true
+        }
+
         if event.modifierFlags.contains(.shift)
             && event.modifierFlags.contains(.option)
             && event.keyCode == kVK_ANSI_N {

@@ -22,6 +22,12 @@ class MPreviewView: WKWebView, WKUIDelegate, WKNavigationDelegate {
 
     private var editorVC: EditorViewController?
     private weak var note: Note?
+
+    /// 100note: a block of the preview is being edited in place
+    public var isEditingBlock = false
+    public var loadedNote: Note? { note }
+    /// Run once the next page load finishes
+    public var afterLoadScript: String?
     private var closure: MPreviewViewClosure?
     public static var template: String?
     
@@ -45,6 +51,7 @@ class MPreviewView: WKWebView, WKUIDelegate, WKNavigationDelegate {
         userContentController.add(handlerScroll, name: "scrollPosition")
 #if os(OSX)
         userContentController.add(PreviewEditHereHandler(), name: "editHere")
+        userContentController.add(PreviewBlockEditHandler(), name: "editBlock")
 #endif
 
         let configuration = WKWebViewConfiguration()
@@ -97,6 +104,10 @@ class MPreviewView: WKWebView, WKUIDelegate, WKNavigationDelegate {
     }
 
     override func keyDown(with event: NSEvent) {
+        if isEditingBlock {
+            super.keyDown(with: event)
+            return
+        }
         if event.keyCode == kVK_Return {
             DispatchQueue.main.async {
                 if let evc = self.editorVC {
@@ -110,6 +121,15 @@ class MPreviewView: WKWebView, WKUIDelegate, WKNavigationDelegate {
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if isEditingBlock {
+            return super.performKeyEquivalent(with: event)
+        }
+        // ⌘Z: undo the last edit made in the preview
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if flags == .command, event.charactersIgnoringModifiers == "z", window?.firstResponder === self,
+           PreviewBlockEditHandler.undo(in: self) {
+            return true
+        }
         if event.characters?.unicodeScalars.first == "c" && event.modifierFlags.contains(.command) {
             DispatchQueue.main.async {
                 guard let string = HandlerSelection.selectionString else { return }
@@ -135,6 +155,11 @@ class MPreviewView: WKWebView, WKUIDelegate, WKNavigationDelegate {
 
     public func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         closure?()
+
+        if let script = afterLoadScript {
+            afterLoadScript = nil
+            evaluateJavaScript(script, completionHandler: nil)
+        }
     }
 
     public func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
@@ -223,7 +248,9 @@ class MPreviewView: WKWebView, WKUIDelegate, WKNavigationDelegate {
     public func load(note: Note, force: Bool = false) {
         /// Do not re-load already loaded view
         guard self.note != note || force else { return }
+        if self.note !== note { afterLoadScript = nil }
         self.note = note
+        isEditingBlock = false
         
         let markdownString = note.getPrettifiedContent()
 

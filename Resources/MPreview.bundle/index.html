@@ -27,6 +27,18 @@
         pre {
           overflow-x: hidden;
         }
+
+        /* The block being edited looks exactly like the text around it; only the caret shows */
+        /* A cell being edited looks like the others; only the caret shows */
+        td.p2a-cell-editing, th.p2a-cell-editing,
+        td.p2a-cell-editing:focus, th.p2a-cell-editing:focus { outline: none; caret-color: #4a90e2; }
+        #preview table td, #preview table th { cursor: text; }
+        .p2a-block-editor-item { list-style: none; }
+        .p2a-block-editor textarea {
+          display: block; box-sizing: border-box; width: 100%; resize: none; overflow: hidden;
+          margin: 0; padding: 0; border: none; outline: none; box-shadow: none; background: transparent;
+          caret-color: #4a90e2; tab-size: 4;
+        }
     </style>
     
     <script charset="utf-8" src="{WEB_PATH}js/highlight.min.js" type="text/javascript"></script>
@@ -101,17 +113,345 @@
             restorePreviewScrollPosition(0, window.scrollY + block.rect.top + fraction * block.rect.height);
         }
 
-        // 100note: double-click a paragraph, list item or table row to edit it in the source
+        // 100note: double-click a block to edit its Markdown right there in the preview.
+        // Option-double-click opens the source editor at that spot instead.
+        function p2aSourceLines(node) {
+            const position = (node.dataset.sourcepos || '').match(/^(\d+):(\d+)-(\d+):(\d+)$/);
+            if (!position) return null;
+            const start = Number(position[1]);
+            let end = Number(position[3]);
+            if (Number(position[4]) === 0 && end > start) end -= 1;
+            return { start: start, end: end };
+        }
+
+        // The block to edit: a whole top-level block, or one top-level list item
+        function p2aEditableBlock(target) {
+            const body = document.getElementById('preview');
+            let node = target.closest('[data-sourcepos]');
+            if (!node || !body.contains(node)) return null;
+            let top = node;
+            while (top.parentElement && top.parentElement !== body) top = top.parentElement;
+            if (!top.hasAttribute('data-sourcepos')) top = node;
+            if (top.matches('ul, ol')) {
+                const item = target.closest('li');
+                let li = item;
+                while (li && li.parentElement !== top) li = li.parentElement ? li.parentElement.closest('li') : null;
+                if (li && li.hasAttribute('data-sourcepos')) return li;
+            }
+            return top;
+        }
+
+        let p2aEdit = null;
+
+        // Text of the block before the click point, to put the caret there in the source
+        function p2aTextBeforeClick(block, event) {
+            const point = document.caretRangeFromPoint ? document.caretRangeFromPoint(event.clientX, event.clientY) : null;
+            if (!point || !block.contains(point.startContainer)) return '';
+            const range = document.createRange();
+            range.setStart(block, 0);
+            range.setEnd(point.startContainer, point.startOffset);
+            return range.toString();
+        }
+
+        function p2aStartBlockEdit(event, word) {
+            const node = p2aEditableBlock(event.target);
+            const lines = node && p2aSourceLines(node);
+            if (!lines) return;
+            const id = String(Date.now());
+            node.dataset.p2aEditId = id;
+            p2aCaretHint = word ? '' : p2aTextBeforeClick(node, event);
+            window.webkit.messageHandlers.editBlock.postMessage({ id: id, line: lines.start, endLine: lines.end, word: word });
+        }
+
+        let p2aCaretHint = '';
+        const p2aSkip = 'a, input, img, button, textarea, .p2a-gap, .p2a-block-editor, .p2a-block-editor-item';
+
+        // Click a block to edit it (code blocks: click copies, double-click edits)
+        document.addEventListener('click', function (event) {
+            if (!window.webkit || !window.webkit.messageHandlers.editBlock) return;
+            if (event.detail !== 1 || event.altKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+            if ((document.getSelection().toString() || '').length > 0) return; // selecting text to copy
+            if (p2aEdit || p2aCell || event.target.closest(p2aSkip)) return;
+            const cell = event.target.closest('td, th');
+            if (cell && p2aRowLine(cell)) { p2aStartCellEdit(cell, event); return; }
+            if (event.target.closest('pre, code')) return;
+            p2aStartBlockEdit(event, '');
+        });
+
         document.addEventListener('dblclick', function (event) {
             if (!window.webkit || !window.webkit.messageHandlers.editHere) return;
-            if (event.target.closest('a, input, img, button')) return;
-            const node = event.target.closest('[data-sourcepos]');
-            if (!node) return;
-            const position = node.dataset.sourcepos.match(/^(\d+):\d+-(\d+):\d+$/);
-            if (!position) return;
+            if (p2aEdit || p2aCell || event.target.closest(p2aSkip)) return;
+            if (event.target.closest('td, th') && !event.altKey) return; // table cells edit on a single click
             const word = (document.getSelection().toString() || '').trim();
-            window.webkit.messageHandlers.editHere.postMessage({ line: Number(position[1]), endLine: Number(position[2]), word: word });
+
+            if (event.altKey || !window.webkit.messageHandlers.editBlock) {
+                const node = event.target.closest('[data-sourcepos]');
+                const lines = node && p2aSourceLines(node);
+                if (lines) window.webkit.messageHandlers.editHere.postMessage({ line: lines.start, endLine: lines.end, word: word });
+                return;
+            }
+            p2aStartBlockEdit(event, word);
         });
+
+        // Where the clicked spot is in the source: find the text just before it
+        function p2aCaretFromHint(text, hint) {
+            let tail = hint.split(/[\n\t]/).pop();
+            for (let n = Math.min(12, tail.length); n >= 2; n = Math.floor(n / 2)) {
+                const piece = tail.slice(-n);
+                const at = text.indexOf(piece);
+                if (at >= 0) return at + piece.length;
+            }
+            return -1;
+        }
+
+        // Called by the app with the block's Markdown source
+        function p2aBeginBlockEdit(id, text, word) {
+            const node = document.querySelector('[data-p2a-edit-id="' + id + '"]');
+            if (!node || p2aEdit) return;
+
+            const box = document.createElement('div');
+            box.className = 'p2a-block-editor';
+            const area = document.createElement('textarea');
+            area.value = text;
+            area.spellcheck = false;
+            area.rows = 1; // otherwise a textarea is at least two lines tall
+            box.appendChild(area);
+
+            // Same font, size, spacing and colour as the text it replaces
+            const look = getComputedStyle(node.tagName === 'PRE' && node.firstElementChild ? node.firstElementChild : node);
+            for (const key of ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight', 'letterSpacing', 'color']) {
+                area.style[key] = look[key];
+            }
+            const outer = getComputedStyle(node);
+            box.style.marginTop = outer.marginTop;
+            box.style.marginBottom = outer.marginBottom;
+
+            // A list item is replaced by a bare item holding the editor
+            let holder = box;
+            if (node.tagName === 'LI') {
+                holder = document.createElement('li');
+                holder.className = 'p2a-block-editor-item';
+                holder.appendChild(box);
+            }
+
+            node.style.display = 'none';
+            node.parentNode.insertBefore(holder, node.nextSibling);
+            p2aEdit = { id: id, node: node, holder: holder, area: area, original: text, done: false };
+
+            const grow = () => { area.style.height = 'auto'; area.style.height = area.scrollHeight + 'px'; };
+            area.addEventListener('input', grow);
+            grow();
+
+            area.focus({ preventScroll: true });
+            let caret = word ? text.indexOf(word) : -1;
+            if (caret >= 0) area.setSelectionRange(caret, caret + word.length);
+            else {
+                caret = p2aCaretHint ? p2aCaretFromHint(text, p2aCaretHint) : -1;
+                if (caret < 0) caret = text.length;
+                area.setSelectionRange(caret, caret);
+            }
+            p2aCaretHint = '';
+
+            area.addEventListener('keydown', function (e) {
+                if (e.isComposing || e.keyCode === 229) return; // typing with an input method (Pinyin etc.)
+                if (e.key === 'Escape') { e.preventDefault(); p2aFinishBlockEdit(false); }
+                else if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); p2aFinishBlockEdit(true); }
+                else if (e.key === 'Tab' && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
+                    e.preventDefault();
+                    document.execCommand('insertText', false, '    ');
+                }
+            });
+            area.addEventListener('blur', function () { p2aFinishBlockEdit(true); });
+        }
+
+        function p2aFinishBlockEdit(save) {
+            const edit = p2aEdit;
+            if (!edit || edit.done) return;
+            edit.done = true;
+            const text = edit.area.value;
+            const changed = save && text !== edit.original;
+            if (!changed) {
+                edit.holder.remove();
+                edit.node.style.display = '';
+                delete edit.node.dataset.p2aEditId;
+                p2aEdit = null;
+            }
+            // When changed, the app saves the note, reloads the preview and then opens
+            // the block or cell that was clicked to leave this one
+            const next = changed ? p2aClickedTarget() : null;
+            window.webkit.messageHandlers.editBlock.postMessage({ id: edit.id, finish: true, save: changed, text: text, next: next });
+        }
+
+        let p2aLastMouseDown = null;
+        document.addEventListener('mousedown', function (event) {
+            p2aLastMouseDown = { target: event.target, time: Date.now(), alt: event.altKey || event.metaKey || event.shiftKey };
+        }, true);
+
+        function p2aClickedTarget() {
+            const down = p2aLastMouseDown;
+            if (!down || down.alt || Date.now() - down.time > 500) return null;
+            const target = down.target;
+            if (!target || !target.closest || target.closest(p2aSkip + ', pre, code')) return null;
+            const cell = target.closest('td, th');
+            if (cell && p2aRowLine(cell)) return { line: p2aRowLine(cell), column: cell.cellIndex };
+            const node = p2aEditableBlock(target);
+            const lines = node && p2aSourceLines(node);
+            return lines ? { line: lines.start, column: -1 } : null;
+        }
+
+        // Called by the app after the reload: open the block (column -1) or cell starting at this line
+        function p2aOpenAt(line, column) {
+            const nodes = Array.from(document.querySelectorAll('[data-sourcepos]'));
+            if (column >= 0) {
+                const row = nodes.find(node => node.tagName === 'TR' && p2aSourceLines(node).start === line);
+                const cell = row && row.cells[column];
+                if (cell) p2aStartCellEdit(cell, null);
+                return;
+            }
+            const node = nodes.find(node => {
+                const lines = p2aSourceLines(node);
+                return lines && lines.start === line && p2aEditableBlock(node) === node;
+            });
+            if (!node) return;
+            const lines = p2aSourceLines(node);
+            const id = String(Date.now());
+            node.dataset.p2aEditId = id;
+            p2aCaretHint = '';
+            window.webkit.messageHandlers.editBlock.postMessage({ id: id, line: lines.start, endLine: lines.end, word: '' });
+        }
+
+        // Leaving the preview (another note, another app) saves the edit
+        window.addEventListener('blur', function () { p2aFinishBlockEdit(true); });
+
+        // Called by the app if the edit could not be saved
+        function p2aCancelBlockEdit() {
+            const edit = p2aEdit;
+            if (!edit) return;
+            edit.holder.remove();
+            edit.node.style.display = '';
+            delete edit.node.dataset.p2aEditId;
+            p2aEdit = null;
+        }
+
+        // ---- Table cells: edit the text right in the rendered table, like a spreadsheet ----
+        let p2aCell = null;
+        let p2aCellSeq = 0;
+
+        function p2aRowLine(cell) {
+            const row = cell.parentElement;
+            const lines = row && row.tagName === 'TR' && p2aSourceLines(row);
+            return lines ? lines.start : null;
+        }
+
+        function p2aStartCellEdit(cell, event) {
+            let offset = null;
+            if (event) {
+                const point = document.caretRangeFromPoint ? document.caretRangeFromPoint(event.clientX, event.clientY) : null;
+                if (point && cell.contains(point.startContainer)) {
+                    const range = document.createRange();
+                    range.setStart(cell, 0);
+                    range.setEnd(point.startContainer, point.startOffset);
+                    offset = range.toString().length;
+                }
+            }
+            const id = 'c' + (++p2aCellSeq);
+            p2aCell = { id: id, cell: cell, html: cell.innerHTML, shown: cell.textContent, offset: offset, ready: false, done: false };
+            cell.classList.add('p2a-cell-editing');
+            window.webkit.messageHandlers.editBlock.postMessage({ type: 'cellBegin', id: id, line: p2aRowLine(cell), column: cell.cellIndex });
+        }
+
+        // Called by the app with the cell's Markdown source
+        function p2aBeginCellEdit(id, source) {
+            const edit = p2aCell;
+            if (!edit || edit.id !== id) return;
+            const cell = edit.cell;
+            const plain = source === edit.shown;
+            if (!plain) cell.textContent = source;
+            cell.setAttribute('contenteditable', 'plaintext-only');
+            edit.source = source;
+            edit.ready = true;
+            cell.focus({ preventScroll: true });
+
+            // Caret where the cell was clicked, otherwise at the end
+            const text = cell.firstChild && cell.firstChild.nodeType === 3 ? cell.firstChild : null;
+            const selection = window.getSelection();
+            const range = document.createRange();
+            if (text && plain && edit.offset !== null) range.setStart(text, Math.min(edit.offset, text.length));
+            else { range.selectNodeContents(cell); range.collapse(false); }
+            range.collapse(true);
+            selection.removeAllRanges();
+            selection.addRange(range);
+        }
+
+        function p2aNeighbourCell(cell, step) {
+            const cells = Array.from(cell.closest('table').querySelectorAll('tr')).flatMap(row => Array.from(row.cells));
+            const next = cells[cells.indexOf(cell) + step];
+            return next && p2aRowLine(next) ? next : null;
+        }
+
+        function p2aCellBelow(cell, step) {
+            const rows = Array.from(cell.closest('table').querySelectorAll('tr'));
+            const row = rows[rows.indexOf(cell.parentElement) + step];
+            const next = row && row.cells[cell.cellIndex];
+            return next && p2aRowLine(next) ? next : null;
+        }
+
+        function p2aFinishCellEdit(save, moveTo) {
+            const edit = p2aCell;
+            if (!edit || edit.done) return;
+            edit.done = true;
+            p2aCell = null;
+            const cell = edit.cell;
+            cell.removeAttribute('contenteditable');
+            cell.classList.remove('p2a-cell-editing');
+            const text = edit.ready ? cell.textContent.replace(/\s*\n\s*/g, ' ').trim() : '';
+            const changed = save && edit.ready && text !== edit.source.trim();
+            if (!changed) cell.innerHTML = edit.html;
+            window.webkit.messageHandlers.editBlock.postMessage({ type: 'cellFinish', id: edit.id, save: changed, text: text });
+            if (moveTo) p2aStartCellEdit(moveTo, null);
+        }
+
+        // Called by the app after saving: the cell's new rendered content
+        function p2aCellSaved(id, html) {
+            const cell = document.querySelector('[data-p2a-cell-id="' + id + '"]');
+            if (cell) { cell.innerHTML = html; delete cell.dataset.p2aCellId; }
+        }
+
+        document.addEventListener('keydown', function (e) {
+            const edit = p2aCell;
+            if (!edit || !edit.ready || e.target !== edit.cell) return;
+            if (e.isComposing || e.keyCode === 229) return; // typing with an input method (Pinyin etc.)
+            const cell = edit.cell;
+            if (e.key === 'Escape') { e.preventDefault(); p2aFinishCellEdit(false); }
+            else if (e.key === 'Tab') { e.preventDefault(); cell.dataset.p2aCellId = edit.id; p2aFinishCellEdit(true, p2aNeighbourCell(cell, e.shiftKey ? -1 : 1)); }
+            else if (e.key === 'Enter') { e.preventDefault(); cell.dataset.p2aCellId = edit.id; p2aFinishCellEdit(true, e.metaKey ? null : p2aCellBelow(cell, e.shiftKey ? -1 : 1)); }
+            else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.shiftKey) {
+                const next = p2aCellBelow(cell, e.key === 'ArrowUp' ? -1 : 1);
+                if (next) { e.preventDefault(); cell.dataset.p2aCellId = edit.id; p2aFinishCellEdit(true, next); }
+            }
+        }, true);
+
+        document.addEventListener('focusout', function (e) {
+            const edit = p2aCell;
+            if (edit && e.target === edit.cell) { edit.cell.dataset.p2aCellId = edit.id; p2aFinishCellEdit(true); }
+        });
+
+        window.addEventListener('blur', function () {
+            const edit = p2aCell;
+            if (edit) { edit.cell.dataset.p2aCellId = edit.id; p2aFinishCellEdit(true); }
+        });
+
+        // Called by the app if the cell could not be edited or saved
+        function p2aCancelCellEdit(id, reload) {
+            const edit = p2aCell;
+            if (edit && edit.id === id) {
+                p2aCell = null;
+                edit.done = true;
+                edit.cell.removeAttribute('contenteditable');
+                edit.cell.classList.remove('p2a-cell-editing');
+                edit.cell.innerHTML = edit.html;
+            }
+        }
 
         function getElementsByText(str, tag = 'h1') {
             return Array.prototype.slice.call(document.getElementsByTagName(tag)).filter(el => el.textContent.trim() === str.trim());

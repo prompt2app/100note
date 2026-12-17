@@ -468,3 +468,288 @@ class PreviewEditHereHandler: NSObject, WKScriptMessageHandler {
     }
 }
 
+
+// MARK: - 100note: edit a block of the preview in place
+
+class PreviewBlockEditHandler: NSObject, WKScriptMessageHandler {
+    private struct Edit {
+        weak var note: Note?
+        let id: String
+        let lineRange: Range<Int>   // 0-based line indexes in the note's source
+        let previewEndLine: Int     // last line of the block, as numbered in the preview
+        let original: String
+    }
+
+    private var edit: Edit?
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let body = message.body as? [String: Any],
+              let id = body["id"] as? String,
+              let webView = message.webView as? MPreviewView else { return }
+
+        switch body["type"] as? String {
+        case "cellBegin":
+            beginCell(id: id, line: (body["line"] as? NSNumber)?.intValue ?? 0, column: (body["column"] as? NSNumber)?.intValue ?? 0, webView: webView)
+            return
+        case "cellFinish":
+            finishCell(id: id, save: body["save"] as? Bool == true, text: body["text"] as? String ?? "", webView: webView)
+            return
+        default:
+            break
+        }
+
+        if body["finish"] as? Bool == true {
+            finish(id: id, save: body["save"] as? Bool == true, text: body["text"] as? String ?? "", next: body["next"] as? [String: Any], webView: webView)
+        } else if let line = (body["line"] as? NSNumber)?.intValue {
+            let endLine = (body["endLine"] as? NSNumber)?.intValue ?? line
+            begin(id: id, line: line, endLine: endLine, word: body["word"] as? String ?? "", webView: webView)
+        }
+    }
+
+    private func begin(id: String, line: Int, endLine: Int, word: String, webView: MPreviewView) {
+        guard let note = webView.loadedNote,
+              !(note.container == .encryptedTextPack && !note.isUnlocked()) else { return }
+
+        let source = note.content.unloadAttachments().string
+        let lines = source.components(separatedBy: "\n")
+        let first = PreviewBlockEditHandler.sourceIndex(ofPreviewLine: line, in: note, source: source)
+        let last = endLine - line + first
+
+        guard first >= 0, first <= last, last < lines.count else {
+            webView.evaluateJavaScript("p2aCancelBlockEdit()", completionHandler: nil)
+            return
+        }
+
+        let original = lines[first...last].joined(separator: "\n")
+        edit = Edit(note: note, id: id, lineRange: first..<(last + 1), previewEndLine: endLine, original: original)
+
+        let args = [id, original.replacingOccurrences(of: "\r", with: ""), word]
+        guard let data = try? JSONSerialization.data(withJSONObject: args),
+              let json = String(data: data, encoding: .utf8) else { return }
+        webView.isEditingBlock = true
+        webView.evaluateJavaScript("p2aBeginBlockEdit.apply(null, \(json))", completionHandler: nil)
+    }
+
+    private func finish(id: String, save: Bool, text: String, next: [String: Any]?, webView: MPreviewView) {
+        webView.isEditingBlock = false
+        guard let edit = edit, edit.id == id else { return }
+        self.edit = nil
+        guard save, let note = edit.note else { return }
+
+        let content = note.content.unloadAttachments()
+        let lines = content.string.components(separatedBy: "\n")
+
+        // The note changed in the meantime (for example on disk): don't overwrite it
+        guard edit.lineRange.upperBound <= lines.count,
+              lines[edit.lineRange].joined(separator: "\n") == edit.original else {
+            NSSound.beep()
+            webView.load(note: note, force: true)
+            return
+        }
+
+        var replacement = text
+        if edit.original.contains("\r\n") {
+            replacement = text.replacingOccurrences(of: "\n", with: "\r\n")
+        }
+        let location = lines[..<edit.lineRange.lowerBound].reduce(0) { $0 + ($1 as NSString).length + 1 }
+        content.replaceCharacters(in: NSRange(location: location, length: (edit.original as NSString).length), with: replacement)
+        PreviewBlockEditHandler.save(note: note, content: content, before: lines.joined(separator: "\n"))
+
+        if webView.loadedNote === note {
+            // Open the block or cell that was clicked to leave this one; lines below the edit moved
+            if let next = next, var line = (next["line"] as? NSNumber)?.intValue,
+               let column = (next["column"] as? NSNumber)?.intValue {
+                let editedFirst = edit.previewEndLine - edit.lineRange.count + 1
+                // Nothing to open when the click was inside the edited block itself
+                if line < editedFirst || line > edit.previewEndLine {
+                    if line > edit.previewEndLine {
+                        line += text.components(separatedBy: "\n").count - edit.lineRange.count
+                    }
+                    webView.afterLoadScript = "p2aOpenAt(\(line), \(column))"
+                }
+            }
+            webView.load(note: note, force: true)
+        }
+        ViewController.shared()?.notesTableView.reloadRow(note: note)
+    }
+
+    /// 0-based index in the source of a 1-based preview line, or -1 inside the front matter
+    private static func sourceIndex(ofPreviewLine line: Int, in note: Note, source: String) -> Int {
+        let count = source.components(separatedBy: "\n").count
+        let rendered = note.cleanMetaData(content: source).components(separatedBy: "\n").count
+
+        // Preview lines are counted after the front matter, which the preview replaces
+        let offset = count - rendered
+        let frontMatterLines = offset == 0 && !source.hasPrefix("---\n") ? 0 : frontMatterLineCount(source)
+        let index = line - 1 + offset
+        return index >= frontMatterLines && index < count ? index : -1
+    }
+
+    // MARK: Table cells
+
+    private struct CellEdit {
+        weak var note: Note?
+        let id: String
+        let lineIndex: Int
+        let column: Int
+        let originalLine: String
+    }
+
+    private var cell: CellEdit?
+
+    private func beginCell(id: String, line: Int, column: Int, webView: MPreviewView) {
+        guard let note = webView.loadedNote,
+              !(note.container == .encryptedTextPack && !note.isUnlocked()) else { return }
+        let source = note.content.unloadAttachments().string
+        let lines = source.components(separatedBy: "\n")
+        let index = PreviewBlockEditHandler.sourceIndex(ofPreviewLine: line, in: note, source: source)
+
+        guard index >= 0, lines[index].contains("|") else {
+            webView.evaluateJavaScript("p2aCancelCellEdit('\(id)')", completionHandler: nil)
+            return
+        }
+
+        let row = lines[index]
+        let cells = PreviewBlockEditHandler.tableCells(in: row)
+        let text = column < cells.count ? (row as NSString).substring(with: cells[column]).trimmingCharacters(in: .whitespaces) : ""
+        cell = CellEdit(note: note, id: id, lineIndex: index, column: column, originalLine: row)
+
+        guard let data = try? JSONSerialization.data(withJSONObject: [id, text.replacingOccurrences(of: "\r", with: "")]),
+              let json = String(data: data, encoding: .utf8) else { return }
+        webView.isEditingBlock = true
+        webView.evaluateJavaScript("p2aBeginCellEdit.apply(null, \(json))", completionHandler: nil)
+    }
+
+    private func finishCell(id: String, save: Bool, text: String, webView: MPreviewView) {
+        webView.isEditingBlock = false
+        guard let edit = cell, edit.id == id else { return }
+        cell = nil
+        guard save, let note = edit.note else { return }
+
+        let content = note.content.unloadAttachments()
+        let lines = content.string.components(separatedBy: "\n")
+
+        // The note changed in the meantime (for example on disk): don't overwrite it
+        guard edit.lineIndex < lines.count, lines[edit.lineIndex] == edit.originalLine else {
+            NSSound.beep()
+            webView.load(note: note, force: true)
+            return
+        }
+
+        // A cell is one line; a bare | would start a new cell
+        var value = ""
+        var escaped = false
+        for ch in text.replacingOccurrences(of: "\n", with: " ") {
+            if ch == "|" && !escaped { value.append("\\") }
+            escaped = ch == "\\" && !escaped
+            value.append(ch)
+        }
+
+        let row = edit.originalLine as NSString
+        let hasCR = row.hasSuffix("\r")
+        let body = hasCR ? row.substring(to: row.length - 1) as NSString : row
+        let cells = PreviewBlockEditHandler.tableCells(in: body as String)
+        var newRow: String
+
+        if edit.column < cells.count {
+            newRow = body.replacingCharacters(in: cells[edit.column], with: " \(value) ")
+        } else {
+            // A short row: add the missing cells
+            newRow = (body as String).trimmingCharacters(in: .whitespaces)
+            if !newRow.hasSuffix("|") || newRow.hasSuffix("\\|") { newRow += " |" }
+            for _ in cells.count..<edit.column { newRow += "  |" }
+            newRow += " \(value) |"
+        }
+        if hasCR { newRow += "\r" }
+
+        let location = lines[..<edit.lineIndex].reduce(0) { $0 + ($1 as NSString).length + 1 }
+        content.replaceCharacters(in: NSRange(location: location, length: row.length), with: newRow)
+        PreviewBlockEditHandler.save(note: note, content: content, before: lines.joined(separator: "\n"))
+        ViewController.shared()?.notesTableView.reloadRow(note: note)
+
+        // Show the cell rendered again, without reloading the page
+        var html = renderMarkdownHTML(markdown: value) ?? ""
+        html = html.trimmingCharacters(in: .whitespacesAndNewlines)
+        if html.hasPrefix("<p>") && html.hasSuffix("</p>") {
+            html = String(html.dropFirst(3).dropLast(4))
+        }
+        if let data = try? JSONSerialization.data(withJSONObject: [id, html]),
+           let json = String(data: data, encoding: .utf8) {
+            webView.evaluateJavaScript("p2aCellSaved.apply(null, \(json))", completionHandler: nil)
+        }
+    }
+
+    /// Ranges (UTF-16) of the cells of a Markdown table row, between the pipes.
+    /// As in GFM, only an escaped pipe (\\|) stays inside a cell, even in code.
+    static func tableCells(in row: String) -> [NSRange] {
+        let chars = Array(row.utf16)
+        let pipe = UInt16(UInt8(ascii: "|")), backslash = UInt16(UInt8(ascii: "\\"))
+        let space = UInt16(UInt8(ascii: " ")), tab = UInt16(UInt8(ascii: "\t"))
+
+        var i = 0
+        while i < chars.count, chars[i] == space || chars[i] == tab { i += 1 }
+        var start = i
+        if i < chars.count, chars[i] == pipe { i += 1; start = i }
+
+        var cells: [NSRange] = []
+        while i < chars.count {
+            let c = chars[i]
+            if c == backslash { i += 2; continue }
+            if c == pipe {
+                cells.append(NSRange(location: start, length: i - start))
+                start = i + 1
+            }
+            i += 1
+        }
+
+        // Text after the last pipe is a cell too, unless it is only spaces
+        let tail = NSRange(location: start, length: max(0, min(i, chars.count) - start))
+        if tail.length > 0, (row as NSString).substring(with: tail).trimmingCharacters(in: .whitespaces).count > 0 {
+            cells.append(tail)
+        }
+        return cells
+    }
+
+    // MARK: Undo (⌘Z in the preview)
+
+    private struct Change {
+        let before: String
+        let after: String
+    }
+
+    /// Edits made in the preview, per note file, newest last
+    private static var history: [URL: [Change]] = [:]
+
+    private static func save(note: Note, content: NSMutableAttributedString, before: String) {
+        var changes = history[note.url] ?? []
+        changes.append(Change(before: before, after: content.string))
+        history[note.url] = Array(changes.suffix(100))
+        note.save(content: content.loadAttachments(note))
+    }
+
+    /// Undo the last preview edit of the note. False when there is nothing to undo.
+    static func undo(in webView: MPreviewView) -> Bool {
+        guard let note = webView.loadedNote, var changes = history[note.url], let last = changes.popLast() else { return false }
+        history[note.url] = changes
+
+        // Only if the note is still as that edit left it
+        guard note.content.unloadAttachments().string == last.after else {
+            history[note.url] = nil
+            return false
+        }
+
+        let content = NSMutableAttributedString(string: last.before)
+        note.save(content: content.loadAttachments(note))
+        webView.load(note: note, force: true)
+        ViewController.shared()?.notesTableView.reloadRow(note: note)
+        return true
+    }
+
+    /// Lines taken by a `---` front matter block, closing `---` included
+    private static func frontMatterLineCount(_ source: String) -> Int {
+        guard source.hasPrefix("---\n"),
+              let closing = source.range(of: "\n---\n", range: source.index(source.startIndex, offsetBy: 4)..<source.endIndex) else { return 0 }
+        return source[..<closing.upperBound].components(separatedBy: "\n").count - 1
+    }
+}
+
