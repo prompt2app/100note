@@ -1401,11 +1401,24 @@ CA
                                     <action selector="hideCounters:" target="P2a-yk-5Rx" id="hide-counters-action"/>
                                 </connections>
                             </button>
+                            <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="p2a-title-path-button">
+                                <rect key="frame" x="35" y="-9" width="200" height="16"/>
+                                <buttonCell key="cell" type="check" title="Show folder path in the title" bezelStyle="regularSquare" imagePosition="left" inset="2" id="p2a-title-path-cell">
+                                    <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                                <connections>
+                                    <action selector="showTitlePath:" target="P2a-yk-5Rx" id="p2a-title-path-action"/>
+                                </connections>
+                            </button>
                         </subviews>
                         <constraints>
                             <constraint firstItem="hide-counters-button" firstAttribute="leading" secondItem="4gq-Ny-8kZ" secondAttribute="leading" id="hide-counters-leading"/>
                             <constraint firstItem="hide-counters-button" firstAttribute="top" secondItem="4gq-Ny-8kZ" secondAttribute="bottom" constant="6" id="hide-counters-top"/>
                             <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="hide-counters-button" secondAttribute="trailing" constant="20" id="hide-counters-trailing"/>
+                            <constraint firstItem="p2a-title-path-button" firstAttribute="leading" secondItem="hide-counters-button" secondAttribute="leading" id="p2a-title-path-leading"/>
+                            <constraint firstItem="p2a-title-path-button" firstAttribute="top" secondItem="hide-counters-button" secondAttribute="bottom" constant="6" id="p2a-title-path-top"/>
+                            <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="p2a-title-path-button" secondAttribute="trailing" constant="20" id="p2a-title-path-trailing"/>
                             <constraint firstItem="kBX-OV-8sO" firstAttribute="leading" secondItem="GGR-Nj-xCY" secondAttribute="leading" constant="35" id="1Xz-yx-yJY"/>
                             <constraint firstItem="4gq-Ny-8kZ" firstAttribute="leading" secondItem="Yn6-yP-tkd" secondAttribute="leading" id="2ny-5B-EKG"/>
                             <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="4gq-Ny-8kZ" secondAttribute="trailing" constant="20" symbolic="YES" id="3Tx-Gi-Vl9"/>
@@ -1415,7 +1428,7 @@ CA
                             <constraint firstItem="FFS-iV-L6i" firstAttribute="leading" secondItem="kBX-OV-8sO" secondAttribute="leading" id="9Vk-O1-Gw0"/>
                             <constraint firstItem="ax0-sQ-dzy" firstAttribute="leading" secondItem="BWu-lt-Hmt" secondAttribute="leading" id="9fh-G3-nKW"/>
                             <constraint firstItem="Yn6-yP-tkd" firstAttribute="leading" secondItem="Hy2-6l-V6s" secondAttribute="leading" id="BOL-TI-Qnj"/>
-                            <constraint firstAttribute="bottom" secondItem="hide-counters-button" secondAttribute="bottom" constant="35" id="DAN-1V-Dpo"/>
+                            <constraint firstAttribute="bottom" secondItem="p2a-title-path-button" secondAttribute="bottom" constant="35" id="DAN-1V-Dpo"/>
                             <constraint firstItem="BWu-lt-Hmt" firstAttribute="top" secondItem="9b2-ti-sGJ" secondAttribute="bottom" constant="20" id="H6i-af-SIR"/>
                             <constraint firstItem="4gq-Ny-8kZ" firstAttribute="top" secondItem="Yn6-yP-tkd" secondAttribute="bottom" constant="6" symbolic="YES" id="HlI-v1-5rk"/>
                             <constraint firstItem="thJ-9r-qKd" firstAttribute="top" secondItem="ax0-sQ-dzy" secondAttribute="bottom" constant="20" id="ICs-MT-tFX"/>
@@ -1452,6 +1465,7 @@ CA
                         <outlet property="cellSpacing" destination="X4v-hO-tFb" id="r4Y-4Z-kV3"/>
                         <outlet property="firstLineAsTitle" destination="Yn6-yP-tkd" id="Ap9-EI-2Tb"/>
                         <outlet property="hideCounters" destination="hide-counters-button" id="hide-counters-outlet"/>
+                        <outlet property="showTitlePath" destination="p2a-title-path-button" id="p2a-title-path-outlet"/>
                         <outlet property="hideDate" destination="Hy2-6l-V6s" id="Tfc-Ur-PnR"/>
                         <outlet property="hideImagesPreview" destination="kBX-OV-8sO" id="tgI-8X-Re0"/>
                         <outlet property="hidePreview" destination="FFS-iV-L6i" id="6e2-Xa-nly"/>
@@ -4246,7 +4260,7 @@ Copyright © 2017-2026 Oleksandr Hlushchenko.</string>
                             </button>
                             <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="Atm-xW-q1V">
                                 <rect key="frame" x="33" y="35" width="180" height="16"/>
-                                <textFieldCell key="cell" lineBreakMode="clipping" title="Made with ❤️ in Ukraine 🇺🇦 " id="fsF-5N-tWg">
+                                <textFieldCell key="cell" lineBreakMode="clipping" title="Based on FSNotes · by Prompt2App" id="fsF-5N-tWg">
                                     <font key="font" usesAppearanceFont="YES"/>
                                     <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
                                     <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>

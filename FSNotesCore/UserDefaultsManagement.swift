@@ -1049,6 +1049,12 @@ public class UserDefaultsManagement {
         }
     }
 
+    /// 100note: the editor title shows "Folder › Sub › Note" instead of just the note name
+    static var showTitlePath: Bool {
+        get { shared?.bool(forKey: "p2aShowTitlePath") ?? false }
+        set { shared?.set(newValue, forKey: "p2aShowTitlePath") }
+    }
+
     /// Set when titles must be re-read from the files instead of the notes cache.
     static var skipNoteCacheOnce = false
 

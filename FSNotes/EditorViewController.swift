@@ -1085,8 +1085,13 @@ class EditorViewController: NSViewController, NSTextViewDelegate, NSMenuItemVali
             titleString = String()
         }
 
-        // 100note: show only the note's name, not the folder path
-        vcTitleLabel.stringValue = titleString.count > 0 ? titleString : note.project.label
+        // 100note: only the note's name unless "Show folder path in the title" is on
+        let folder = UserDefaultsManagement.showTitlePath ? note.project.getNestedLabel() : note.project.label
+        if titleString.count > 0 {
+            vcTitleLabel.stringValue = UserDefaultsManagement.showTitlePath ? folder + " › " + titleString : titleString
+        } else {
+            vcTitleLabel.stringValue = folder
+        }
 
         vcTitleLabel.currentEditor()?.selectedRange = NSRange(location: 0, length: 0)
 

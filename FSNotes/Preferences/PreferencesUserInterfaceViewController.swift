@@ -15,6 +15,7 @@ class PreferencesUserInterfaceViewController: NSViewController {
     @IBOutlet weak var hideImagesPreview: NSButton!
     @IBOutlet weak var hidePreview: NSButton!
     @IBOutlet weak var hideCounters: NSButton!
+    @IBOutlet weak var showTitlePath: NSButton!
     @IBOutlet weak var hideDate: NSButton!
     @IBOutlet weak var firstLineAsTitle: NSButton!
     @IBOutlet weak var horizontalOrientation: NSButton!
@@ -23,7 +24,7 @@ class PreferencesUserInterfaceViewController: NSViewController {
 
     override func viewWillAppear() {
         super.viewWillAppear()
-        preferredContentSize = NSSize(width: 550, height: 460)
+        preferredContentSize = NSSize(width: 550, height: 482)
     }
 
     override func viewDidAppear() {
@@ -43,6 +44,7 @@ class PreferencesUserInterfaceViewController: NSViewController {
         hideImagesPreview.state = UserDefaultsManagement.hidePreviewImages ? .on : .off
 
         hideCounters.state = UserDefaultsManagement.hideCounters ? .on : .off
+        showTitlePath.state = UserDefaultsManagement.showTitlePath ? .on : .off
 
         hideDate.state = UserDefaultsManagement.hideDate ? .on : .off
 
@@ -80,6 +82,15 @@ class PreferencesUserInterfaceViewController: NSViewController {
 
         guard let vc = ViewController.shared() else { return }
         vc.notesTableView.reloadData()
+    }
+
+    @IBAction func showTitlePath(_ sender: NSButton) {
+        UserDefaultsManagement.showTitlePath = sender.state == .on
+        for window in NSApp.windows {
+            if let evc = window.contentViewController as? EditorViewController, let note = evc.vcEditor?.note {
+                evc.updateTitle(note: note)
+            }
+        }
     }
 
     @IBAction func hideCounters(_ sender: NSButton) {

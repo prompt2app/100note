@@ -17519,133 +17519,31 @@
       }
     },
     "fsF-5N-tWg.title" : {
-      "comment" : "Class = \"NSTextFieldCell\"; title = \"Made with ❤️ in Ukraine 🇺🇦 \"; ObjectID = \"fsF-5N-tWg\";",
+      "comment" : "Class = \"NSTextFieldCell\"; title = \"Based on FSNotes · by Prompt2App\"; ObjectID = \"fsF-5N-tWg\";",
       "extractionState" : "extracted_with_value",
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "صُنع بـ ❤️ في أوكرانيا 🇺🇦"
-          }
-        },
-        "ar-IQ" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مصنوع من ❤️ في أوكرانيا 🇺🇦 "
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vytvořeno s ❤️ v Ukrajině 🇺🇦 "
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hergestellt mit ❤️ in der Ukraine 🇺🇦"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Made with ❤️ in Ukraine 🇺🇦 "
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hecho con ❤️ en Ucrania 🇺🇦 "
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ساخته‌شده با ❤️ در اوکراین 🇺🇦 "
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fait avec ❤️ en Ukraine 🇺🇦 "
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "נבנה ב-❤️ באוקראינה 🇺🇦"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "यूक्रेन 🇺🇦 में ❤️ के साथ बनाया गया"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Realizzato con ❤️ in Ucraina 🇺🇦 "
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ウクライナで❤️を使って作られました🇺🇦"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "우크라이나에서 ❤️으로 만든 🇺🇦"
-          }
-        },
-        "nl-NL" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gemaakt met ❤️ in Ukraine 🇺🇦 "
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Feito com ❤️ na Ucrânia 🇺🇦"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Feito com ❤️ na Ucrânia 🇺🇦"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сделано с ❤️ в Украине 🇺🇦"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ukrayna'da ❤️ ile yapıldı 🇺🇦"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Зроблено з ❤️ в Україні 🇺🇦"
+            "value" : "Based on FSNotes · by Prompt2App"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "乌克兰 ❤️ 制造 🇺🇦 "
+            "value" : "基于 FSNotes · Prompt2App 出品"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "來自烏克蘭的 ❤️ 製作"
+            "value" : "基於 FSNotes · Prompt2App 出品"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FSNotes ベース · Prompt2App"
           }
         }
       }
@@ -48847,6 +48745,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在「筆記」與「待辦事項」清單中顯示筆記"
+          }
+        }
+      }
+    },
+    "p2a-title-path-cell.title" : {
+      "comment" : "Class = \"NSButtonCell\"; title = \"Show folder path in the title\"; ObjectID = \"p2a-title-path-cell\";",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Show folder path in the title"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标题栏显示文件夹路径"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "標題列顯示資料夾路徑"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイトルにフォルダのパスを表示"
           }
         }
       }
