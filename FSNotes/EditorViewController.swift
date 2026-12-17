@@ -1085,11 +1085,8 @@ class EditorViewController: NSViewController, NSTextViewDelegate, NSMenuItemVali
             titleString = String()
         }
 
-        if titleString.count > 0 {
-            vcTitleLabel.stringValue = note.project.getNestedLabel() + " › " + titleString
-        } else {
-            vcTitleLabel.stringValue = note.project.getNestedLabel()
-        }
+        // 100note: show only the note's name, not the folder path
+        vcTitleLabel.stringValue = titleString.count > 0 ? titleString : note.project.label
 
         vcTitleLabel.currentEditor()?.selectedRange = NSRange(location: 0, length: 0)
 
