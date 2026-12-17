@@ -303,17 +303,7 @@ class EditTextView: NSTextView, NSTextFinderClient, NSSharingServicePickerDelega
         }
 
         let previouslySelectedBlocks = selectedBlocks(in: selectedRanges)
-        let oldCaret = selectedRange
         super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: flag)
-
-        // 100note: a collapsed blank line opens up while the caret is on it
-        if let lm = layoutManager as? LayoutManager, let storage = textStorage {
-            for r in [oldCaret, selectedRange] where r.length == 0 && r.location < storage.length {
-                if (storage.string as NSString).character(at: r.location) == 0x0A {
-                    lm.invalidateLayout(forCharacterRange: NSRange(location: r.location, length: 1), actualCharacterRange: nil)
-                }
-            }
-        }
 
         // Redraw the decoration outside the selection only when a block
         // enters or leaves the selection, including during mouse tracking.

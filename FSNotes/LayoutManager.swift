@@ -225,14 +225,6 @@ class LayoutManager: NSLayoutManager, NSLayoutManagerDelegate {
             return true
         }
 
-        // 100note: a run of blank lines shows as one blank line
-        if isCollapsedBlankLine(characters.location) {
-            lineFragmentRect.pointee.size.height = 3
-            lineFragmentUsedRect.pointee.size.height = 3
-            baselineOffset.pointee = 2
-            return true
-        }
-
         // Get the font for the current range of glyphs
         let currentFont = font(for: glyphRange)
         let fontLineHeight = layoutManager.defaultLineHeight(for: currentFont)
@@ -323,17 +315,6 @@ class LayoutManager: NSLayoutManager, NSLayoutManagerDelegate {
 // MARK: - 100note: blank lines, separator lines, account values
 
 extension LayoutManager {
-    /// An empty line right after another empty line (not where the caret is).
-    func isCollapsedBlankLine(_ location: Int) -> Bool {
-        guard let textStorage = textStorage, location >= 2, location < textStorage.length else { return false }
-        let ns = textStorage.string as NSString
-        guard ns.character(at: location) == 0x0A,
-              ns.character(at: location - 1) == 0x0A,
-              ns.character(at: location - 2) == 0x0A else { return false }
-        if let tv = firstTextView, tv.selectedRange.location == location, tv.selectedRange.length == 0 { return false }
-        return !isInCodeBlock(characterIndex: location)
-    }
-
     func accountValueRect(_ range: NSRange) -> NSRect? {
         guard let container = textContainers.first else { return nil }
         let glyphs = glyphRange(forCharacterRange: range, actualCharacterRange: nil)
