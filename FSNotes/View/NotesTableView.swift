@@ -115,7 +115,12 @@ class NotesTableView: NSTableView,
         // 100note: a click that wobbles a few points should not start dragging the note.
         // Wait until the button is released or the mouse has moved far enough, then let
         // AppKit handle the click (or the drag) as usual.
-        if event.clickCount == 1, let window = window {
+        if event.clickCount == 1, let window = window,
+           event.modifierFlags.intersection([.command, .shift]).isEmpty {
+            // Select right away so the note opens on press, as before
+            if row >= 0, row < numberOfRows, !selectedRowIndexes.contains(row) {
+                selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
+            }
             let start = event.locationInWindow
             while let next = window.nextEvent(matching: [.leftMouseDragged, .leftMouseUp]) {
                 if next.type == .leftMouseUp {
