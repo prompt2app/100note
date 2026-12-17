@@ -15,6 +15,28 @@ class PreferencesAdvancedViewController: NSViewController {
 
     @IBOutlet weak var languagePopUp: NSPopUpButton!
     @IBOutlet weak var version: NSTextField!
+    @IBOutlet weak var credits: NSTextField!
+
+    /// 100note: "Based on FSNotes · by Prompt2App" with both names clickable (official sites, not GitHub)
+    private func linkCredits() {
+        guard let credits = credits else { return }
+        let text = credits.stringValue
+        let zh = Locale.preferredLanguages.first?.hasPrefix("zh") == true
+        let links: [(String, String)] = [("FSNotes", "https://fsnot.es"), ("Prompt2App", zh ? "https://prompt2app.cn" : "https://prompt2app.dev")]
+
+        let result = NSMutableAttributedString(string: text, attributes: [
+            .font: credits.font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize),
+            .foregroundColor: NSColor.labelColor,
+        ])
+        for (name, url) in links {
+            let range = (text as NSString).range(of: name)
+            guard range.location != NSNotFound, let link = URL(string: url) else { continue }
+            result.addAttributes([.link: link, .cursor: NSCursor.pointingHand], range: range)
+        }
+        credits.allowsEditingTextAttributes = true
+        credits.isSelectable = true
+        credits.attributedStringValue = result
+    }
     @IBOutlet weak var appearance: NSPopUpButton!
     @IBOutlet weak var appearanceLabel: NSTextField!
 
@@ -32,6 +54,7 @@ class PreferencesAdvancedViewController: NSViewController {
     }
 
     override func viewDidAppear() {
+        linkCredits()
         let languages = [
             LanguageType(rawValue: 0),
             LanguageType(rawValue: 1),

@@ -4412,6 +4412,7 @@ Copyright © 2017-2026 Oleksandr Hlushchenko.</string>
                         <outlet property="languagePopUp" destination="qKm-Ud-lP4" id="iq8-FI-S7g"/>
                         <outlet property="trashPath" destination="8Sd-jT-XTG" id="611-Js-PA7"/>
                         <outlet property="version" destination="Dxk-ZE-26V" id="eI0-rW-7Ju"/>
+                        <outlet property="credits" destination="Atm-xW-q1V" id="p2a-credits-outlet"/>
                     </connections>
                 </viewController>
                 <customObject id="uuN-ji-W5S" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
