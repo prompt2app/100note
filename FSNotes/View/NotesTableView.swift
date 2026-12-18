@@ -24,6 +24,9 @@ class NotesTableView: NSTableView,
     
     private var selectedHistory: IndexSet?
 
+    // 100note: rows being dragged inside the notes list (for manual reordering)
+    private var draggedRowIndexes = IndexSet()
+
     override func awakeFromNib() {
         super.awakeFromNib()
         allowsTypeSelect = false
@@ -31,6 +34,8 @@ class NotesTableView: NSTableView,
         self.dataSource = self
         self.delegate = self
         wantsLayer = true
+        registerForDraggedTypes([NSPasteboard.note, .fileURL])
+        setDraggingSourceOperationMask(.move, forLocal: true)
     }
     
     override func validateUserInterfaceItem(_ item: NSValidatedUserInterfaceItem) -> Bool {
@@ -330,6 +335,8 @@ class NotesTableView: NSTableView,
     }
     
     func tableView(_ tableView: NSTableView, writeRowsWith rowIndexes: IndexSet, to pboard: NSPasteboard) -> Bool {
+        draggedRowIndexes = rowIndexes
+
         var urls = [URL]()
         var contentUrls = [URL]()
         
@@ -350,6 +357,44 @@ class NotesTableView: NSTableView,
         }
         
         return true
+    }
+
+    // MARK: - 100note: drag rows to reorder notes
+
+    func tableView(_ tableView: NSTableView, validateDrop info: NSDraggingInfo, proposedRow row: Int, proposedDropOperation dropOperation: NSTableView.DropOperation) -> NSDragOperation {
+        guard info.draggingSource as? NotesTableView === self,
+              let vc = ViewController.shared(),
+              vc.canReorderNotesInList() else {
+            return []
+        }
+
+        let rows = draggedRowIndexes.filter { noteList.indices.contains($0) }
+        guard !rows.isEmpty else { return [] }
+
+        let pinnedStates = Set(rows.map { noteList[$0].isPinned })
+        guard pinnedStates.count == 1 else { return [] }
+
+        let pinnedCount = noteList.prefix(while: { $0.isPinned }).count
+        let isPinned = noteList[rows.first!].isPinned
+        let clampedRow = isPinned
+            ? min(max(row, 0), pinnedCount)
+            : min(max(row, pinnedCount), noteList.count)
+
+        tableView.setDropRow(clampedRow, dropOperation: .above)
+        return .move
+    }
+
+    func tableView(_ tableView: NSTableView, acceptDrop info: NSDraggingInfo, row: Int, dropOperation: NSTableView.DropOperation) -> Bool {
+        guard info.draggingSource as? NotesTableView === self,
+              let vc = ViewController.shared() else {
+            return false
+        }
+
+        let rows = draggedRowIndexes.filter { noteList.indices.contains($0) }
+        draggedRowIndexes = IndexSet()
+
+        guard !rows.isEmpty else { return false }
+        return vc.moveNotesInList(rows: IndexSet(rows), toInsertionRow: row)
     }
 
     @IBAction func copy(_ sender: Any) {

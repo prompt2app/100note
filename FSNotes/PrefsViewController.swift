@@ -42,6 +42,14 @@ class PrefsViewController: NSTabViewController  {
                 advancedTabViewItem.image = advanced
             }
         }
+
+        // 100note: hide Git and Web publishing settings for now
+        if UserDefaultsManagement.gitDisabled {
+            removeTabViewItem(gitTabViewItem)
+        }
+        if UserDefaultsManagement.webPublishingDisabled {
+            removeTabViewItem(webTabViewItem)
+        }
     }
 
     override func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier, willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {

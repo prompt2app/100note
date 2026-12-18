@@ -492,10 +492,53 @@ class Storage {
             })
     }
         
+    private struct ManualSortContext {
+        var ranks: [String: Int]
+        var groupByProject: Bool
+    }
+
+    private func makeManualSortContext(query: SearchQuery) -> ManualSortContext {
+        var ranks = [String: Int]()
+
+        func addRanks(of project: Project) {
+            for (index, path) in project.getManualOrder().enumerated() {
+                let url = project.url.appendingPathComponent(path).standardizedFileURL
+                ranks[url.path] = index
+            }
+        }
+
+        if query.projects.isEmpty, query.type == .Inbox, let inbox = getDefault() {
+            addRanks(of: inbox)
+            return ManualSortContext(ranks: ranks, groupByProject: false)
+        }
+
+        if let primary = query.projects.first {
+            let nestedOnly = query.projects.dropFirst().allSatisfy {
+                $0.url.path.hasPrefix(primary.url.path + "/")
+            }
+
+            if nestedOnly {
+                addRanks(of: primary)
+                return ManualSortContext(ranks: ranks, groupByProject: false)
+            }
+
+            for project in query.projects {
+                addRanks(of: project)
+            }
+            return ManualSortContext(ranks: ranks, groupByProject: true)
+        }
+
+        for project in projects where !project.isVirtual {
+            addRanks(of: project)
+        }
+        return ManualSortContext(ranks: ranks, groupByProject: true)
+    }
+
     public func sortNotes(noteList: [Note], operation: BlockOperation? = nil, query: SearchQuery? = nil) -> [Note] {
         let searchQuery = query ?? self.searchQuery
         let sortBy = searchQuery.sortBy
         let sortDirection = searchQuery.sortDirection
+        let manualContext = sortBy == .manual ? makeManualSortContext(query: searchQuery) : nil
         var noteList = noteList
         
         // Pre sort by creation and modified date, title
@@ -505,7 +548,7 @@ class Storage {
                     return false
                 }
                 
-                return sortQuery(note: $0, next: $1, sortBy: sortBy, sortDirection: sortDirection)
+                return sortQuery(note: $0, next: $1, sortBy: sortBy, sortDirection: sortDirection, manual: manualContext)
             })
         }
         
@@ -536,11 +579,11 @@ class Storage {
                 return false
             }
             
-            return sortQuery(note: $0, next: $1, sortBy: sortBy, sortDirection: sortDirection)
+            return sortQuery(note: $0, next: $1, sortBy: sortBy, sortDirection: sortDirection, manual: manualContext)
         })
     }
     
-    private func sortQuery(note: Note, next: Note, sortBy: SortBy, sortDirection: SortDirection) -> Bool {
+    private func sortQuery(note: Note, next: Note, sortBy: SortBy, sortDirection: SortDirection, manual: ManualSortContext? = nil) -> Bool {
         if note.isPinned == next.isPinned {
             switch sortBy {
             case .creationDate:
@@ -549,6 +592,23 @@ class Storage {
                 }
             case .modificationDate, .none:
                 return sortDirection == .asc && note.modifiedLocalAt < next.modifiedLocalAt || sortDirection == .desc && note.modifiedLocalAt > next.modifiedLocalAt
+            case .manual:
+                if let manual = manual {
+                    if manual.groupByProject {
+                        let projectPath = note.project.url.standardizedFileURL.path
+                        let nextProjectPath = next.project.url.standardizedFileURL.path
+                        if projectPath != nextProjectPath {
+                            return projectPath < nextProjectPath
+                        }
+                    }
+
+                    let rank = manual.ranks[note.url.standardizedFileURL.path] ?? -1
+                    let nextRank = manual.ranks[next.url.standardizedFileURL.path] ?? -1
+                    if rank != nextRank {
+                        return rank < nextRank
+                    }
+                }
+                return note.modifiedLocalAt > next.modifiedLocalAt
             case .title:
                 var title = note.title
                 var nextTitle = next.title

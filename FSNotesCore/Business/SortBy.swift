@@ -13,4 +13,5 @@ public enum SortBy: String {
     case modificationDate
     case creationDate
     case title
+    case manual
 }

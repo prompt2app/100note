@@ -44,6 +44,11 @@ public class Project: NSObject {
     public var gitStatus: String?
     public var isActiveGit = false
 
+    // 100note: manual note order, kept in <folder>/.100note/order.json
+    private var manualOrderCache: [String]?
+    private var manualOrderModified: Date?
+    private let manualOrderLock = NSLock()
+
     init(storage: Storage,
          url: URL,
          label: String? = nil,
@@ -988,5 +993,91 @@ public class Project: NSObject {
         }
 
         return (added, removed)
+    }
+}
+
+// MARK: - 100note: manual note order
+
+struct ManualOrderFile: Codable {
+    var version: Int
+    var order: [String]
+}
+
+extension Project {
+    public func getManualOrderURL() -> URL {
+        return url
+            .appendingPathComponent(".100note", isDirectory: true)
+            .appendingPathComponent("order.json")
+    }
+
+    public func getManualOrderPath(for noteURL: URL) -> String? {
+        let root = url.standardizedFileURL.path
+        let path = noteURL.standardizedFileURL.path
+        guard path.hasPrefix(root + "/") else { return nil }
+        return String(path.dropFirst(root.count + 1))
+    }
+
+    public func getManualOrder() -> [String] {
+        manualOrderLock.lock()
+        defer { manualOrderLock.unlock() }
+        return loadManualOrderLocked()
+    }
+
+    public func setManualOrder(_ order: [String]) {
+        manualOrderLock.lock()
+        defer { manualOrderLock.unlock() }
+        storeManualOrderLocked(order)
+    }
+
+    public func replaceManualOrderPath(_ oldPath: String, with newPath: String?) {
+        manualOrderLock.lock()
+        defer { manualOrderLock.unlock() }
+        var order = loadManualOrderLocked()
+        guard let index = order.firstIndex(of: oldPath) else { return }
+        if let newPath = newPath {
+            order[index] = newPath
+        } else {
+            order.remove(at: index)
+        }
+        storeManualOrderLocked(order)
+    }
+
+    private func loadManualOrderLocked() -> [String] {
+        let fileURL = getManualOrderURL()
+        let modified = (try? FileManager.default.attributesOfItem(atPath: fileURL.path))?[.modificationDate] as? Date
+
+        if let cache = manualOrderCache, modified == manualOrderModified {
+            return cache
+        }
+
+        guard let data = try? Data(contentsOf: fileURL),
+              let decoded = try? JSONDecoder().decode(ManualOrderFile.self, from: data) else {
+            manualOrderCache = []
+            manualOrderModified = modified
+            return []
+        }
+
+        manualOrderCache = decoded.order
+        manualOrderModified = modified
+        return decoded.order
+    }
+
+    private func storeManualOrderLocked(_ order: [String]) {
+        let dir = url.appendingPathComponent(".100note", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+
+        let fileURL = getManualOrderURL()
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+
+        guard let data = try? encoder.encode(ManualOrderFile(version: 1, order: order)) else { return }
+
+        do {
+            try data.write(to: fileURL, options: .atomic)
+            manualOrderCache = order
+            manualOrderModified = (try? FileManager.default.attributesOfItem(atPath: fileURL.path))?[.modificationDate] as? Date
+        } catch {
+            print("Manual order save error: \(error.localizedDescription)")
+        }
     }
 }

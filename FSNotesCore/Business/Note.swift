@@ -440,6 +440,8 @@ public class Note: NSObject  {
     
     func move(to: URL, project: Project? = nil, forceRewrite: Bool = false) -> Bool {
         let sharedStorage = Storage.shared()
+        let oldProject = self.project
+        let oldURL = self.url
 
         do {
             var destination = to
@@ -466,6 +468,11 @@ public class Note: NSObject  {
                     addPin()
                 }
             #endif
+
+            // 100note: keep the folder's manual note order in sync with the new file name/location
+            if let oldPath = oldProject.getManualOrderPath(for: oldURL) {
+                oldProject.replaceManualOrderPath(oldPath, with: oldProject.getManualOrderPath(for: destination))
+            }
 
             print("File moved from \"\(url.deletingPathExtension().lastPathComponent)\" to \"\(destination.deletingPathExtension().lastPathComponent)\"")
         } catch {
@@ -518,6 +525,10 @@ public class Note: NSObject  {
     #if os(iOS)
     // Return URL moved in
     func removeFile(completely: Bool = false) -> Array<URL>? {
+        if let path = project.getManualOrderPath(for: url) {
+            project.replaceManualOrderPath(path, with: nil)
+        }
+
         if FileManager.default.fileExists(atPath: url.path) {
             if isTrash() || completely || isEmpty() {
                 try? FileManager.default.removeItem(at: url)
@@ -575,6 +586,10 @@ public class Note: NSObject  {
 
     #if os(OSX)
     func removeFile(completely: Bool = false) -> Array<URL>? {
+        if let path = project.getManualOrderPath(for: url) {
+            project.replaceManualOrderPath(path, with: nil)
+        }
+
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
 
         if isTrash() || completely {

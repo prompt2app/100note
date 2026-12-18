@@ -60,6 +60,11 @@ extension ViewController {
             return true
             
         case "\(menuId).backup":
+            if UserDefaultsManagement.gitDisabled {
+                menuItem.isHidden = true
+                return false
+            }
+
             var title = NSLocalizedString("Inbox", comment: "")
             
             if let gitProject = vc.getGitProject() {
@@ -198,6 +203,10 @@ extension ViewController {
             
         case "\(menuId).history":
             menuItem.title = NSLocalizedString("History", comment: "File Menu")
+            if UserDefaultsManagement.gitDisabled {
+                menuItem.isHidden = true
+                return false
+            }
             if let note = notes?.first {
                 return isOne && (isFirstResponder || isOpenedWindow || isFirstEditor) && note.project.hasCommitsDiffsCache()
             }
@@ -234,6 +243,10 @@ extension ViewController {
             return isOne && (isFirstResponder || isOpenedWindow || isFirstEditor)
             
         case "\(menuId).uploadOverSSH":
+            if UserDefaultsManagement.webPublishingDisabled {
+                menuItem.isHidden = true
+                return false
+            }
             if let note = notes?.first, note.uploadPath != nil || note.apiId != nil {
                 menuItem.title = NSLocalizedString("Update Web Page", comment: "File Menu")
             } else {
@@ -243,6 +256,10 @@ extension ViewController {
             
         case "\(menuId).removeOverSSH":
             menuItem.title = NSLocalizedString("Delete Web Page", comment: "File Menu")
+            if UserDefaultsManagement.webPublishingDisabled {
+                menuItem.isHidden = true
+                return false
+            }
             if let note = notes?.first {
                 return (isFirstResponder || isOpenedWindow || isFirstEditor) && isOne && !note.isEncrypted() && (note.uploadPath != nil || note.apiId != nil)
             }
@@ -375,6 +392,10 @@ extension ViewController {
         let historyMenu = noteMenu.item(withTitle: title)
         historyMenu?.submenu?.removeAllItems()
         historyMenu?.isEnabled = false
+        if UserDefaultsManagement.gitDisabled {
+            historyMenu?.isHidden = true
+            return
+        }
         historyMenu?.isHidden = !note.project.hasCommitsDiffsCache()
 
         guard notes.count == 0x01 else { return }

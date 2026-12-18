@@ -13,6 +13,7 @@ import Cgit2
 extension EditorViewController {
 
     @IBAction func saveRevision(_ sender: NSMenuItem) {
+        guard !UserDefaultsManagement.gitDisabled else { return }
         guard let gitProject = getGitProject() else {
             let alert = NSAlert()
             alert.alertStyle = .critical
@@ -55,6 +56,7 @@ extension EditorViewController {
     }
     
     private func saveRevision(project: Project, commitMessage: String? = nil) {
+        guard !UserDefaultsManagement.gitDisabled else { return }
         guard let window = self.view.window else { return }
 
         ViewController.gitQueue.addOperation({
@@ -88,6 +90,7 @@ extension EditorViewController {
     }
 
     @IBAction func checkoutRevision(_ sender: NSMenuItem) {
+        guard !UserDefaultsManagement.gitDisabled else { return }
         guard let vc = ViewController.shared() else { return }
         guard let commit = sender.representedObject as? Commit else { return }
         guard let note = vcEditor?.note else { return }
@@ -111,6 +114,7 @@ extension EditorViewController {
     }
 
     @IBAction private func makeFullSnapshot(_ sender: Any) {
+        guard !UserDefaultsManagement.gitDisabled else { return }
         let cal = Calendar.current
         let hour = cal.component(.hour, from: Date())
         let minute = cal.component(.minute, from: Date())
@@ -158,6 +162,7 @@ extension EditorViewController {
     }
     
     @IBAction private func pull(_ sender: Any) {
+        guard !UserDefaultsManagement.gitDisabled else { return }
 
         // Restart queue if operation stucked more then 2 minutes
         if let date = ViewController.gitQueueOperationDate {
@@ -188,6 +193,7 @@ extension EditorViewController {
     }
 
     public func scheduleSnapshots() {
+        guard !UserDefaultsManagement.gitDisabled else { return }
         guard !UserDefaultsManagement.backupManually else { return }
 
         DispatchQueue.main.async {
@@ -197,6 +203,7 @@ extension EditorViewController {
     }
     
     public func schedulePull() {
+        guard !UserDefaultsManagement.gitDisabled else { return }
         guard !UserDefaultsManagement.backupManually else { return }
 
         let interval = UserDefaultsManagement.pullInterval
@@ -210,6 +217,7 @@ extension EditorViewController {
     }
     
     public func getGitProject() -> Project? {
+        guard !UserDefaultsManagement.gitDisabled else { return nil }
         guard let vc = ViewController.shared() else { return nil }
         
         if let project = vc.getSelectedNote()?.project.getGitProject() {

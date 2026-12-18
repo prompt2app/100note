@@ -48778,6 +48778,54 @@
           }
         }
       }
+    },
+    "man-bt-002.title" : {
+      "comment" : "Class = \"NSButtonCell\"; title = \"Manual\"; ObjectID = \"man-bt-002\";",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Manual"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手动排序"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手動排序"
+          }
+        }
+      }
+    },
+    "mnu-mn-001.title" : {
+      "comment" : "Class = \"NSMenuItem\"; title = \"Manual\"; ObjectID = \"mnu-mn-001\";",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Manual"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手动排序"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手動排序"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

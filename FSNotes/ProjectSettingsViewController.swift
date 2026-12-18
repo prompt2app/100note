@@ -14,6 +14,7 @@ class ProjectSettingsViewController: SettingsViewController {
     @IBOutlet weak var modificationDate: NSButton!
     @IBOutlet weak var creationDate: NSButton!
     @IBOutlet weak var titleButton: NSButton!
+    @IBOutlet weak var manualSort: NSButton!
     @IBOutlet weak var sortByGlobal: NSButton!
     @IBOutlet weak var directionASC: NSButton!
     @IBOutlet weak var directionDESC: NSButton!
@@ -104,17 +105,21 @@ class ProjectSettingsViewController: SettingsViewController {
         modificationDate.state = project.settings.sortBy == .modificationDate ? .on : .off
         creationDate.state = project.settings.sortBy == .creationDate ? .on : .off
         titleButton.state = project.settings.sortBy == .title ? .on : .off
+        manualSort.state = project.settings.sortBy == .manual ? .on : .off
         sortByGlobal.state = project.settings.sortBy == .none ? .on : .off
 
         directionASC.state = project.settings.sortDirection == .asc ? .on : .off
         directionDESC.state = project.settings.sortDirection == .desc ? .on : .off
 
-        if project.parent == nil && !project.isTrash && !project.isEncrypted {
+        if !UserDefaultsManagement.gitDisabled,
+           project.parent == nil && !project.isTrash && !project.isEncrypted {
             gitView.isHidden = false
             gitViewHeight.constant = 150
         }
-        
-        loadGit(project: project)
+
+        if !UserDefaultsManagement.gitDisabled {
+            loadGit(project: project)
+        }
     }
 
     override func keyDown(with event: NSEvent) {

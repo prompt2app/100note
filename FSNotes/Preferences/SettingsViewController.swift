@@ -28,6 +28,7 @@ class SettingsViewController: NSViewController, NSTextFieldDelegate {
     @IBOutlet weak var progressIndicator: NSProgressIndicator!
 
     @IBAction func removeRepository(_ sender: Any) {
+        guard !UserDefaultsManagement.gitDisabled else { return }
         gitProject?.removeRepository(progress: progress)
 
         updateButtons()
@@ -46,6 +47,7 @@ class SettingsViewController: NSViewController, NSTextFieldDelegate {
     }
 
     @IBAction func clonePull(_ sender: Any) {
+        guard !UserDefaultsManagement.gitDisabled else { return }
         guard let project = self.gitProject else { return }
 
         if let origin = project.settings.gitOrigin, origin.startsWith(string: "https://") {

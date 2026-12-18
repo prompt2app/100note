@@ -16,6 +16,8 @@ extension EditorViewController {
     }
     
     @IBAction func removeWebNote(_ sender: NSMenuItem) {
+        guard !UserDefaultsManagement.webPublishingDisabled else { return }
+
         if !UserDefaultsManagement.customWebServer, let note = getCurrentNote() {
             ViewController.shared()?.deleteAPI(note: note, completion: {
                 DispatchQueue.main.async {
@@ -47,6 +49,8 @@ extension EditorViewController {
     }
         
     @IBAction func uploadWebNote(_ sender: NSMenuItem) {
+        guard !UserDefaultsManagement.webPublishingDisabled else { return }
+
         if !UserDefaultsManagement.customWebServer, let note = getCurrentNote() {
             ViewController.shared()?.createAPI(note: note, completion: { url in
                 DispatchQueue.main.async {

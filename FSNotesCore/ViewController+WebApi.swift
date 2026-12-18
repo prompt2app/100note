@@ -14,6 +14,7 @@ import UIKit
 
 extension ViewController {
     public func deleteAPI(note: Note, completion: (() -> Void)? = nil) {
+        guard !UserDefaultsManagement.webPublishingDisabled else { return }
         guard let noteId = note.apiId else { return }
 
         let api = UserDefaultsManagement.apiPath
@@ -71,6 +72,7 @@ extension ViewController {
     }
 
     public func createAPI(note: Note, completion: ((_ url: URL?) -> Void)? = nil) {
+        guard !UserDefaultsManagement.webPublishingDisabled else { return }
         let web = UserDefaultsManagement.webPath
         let api = UserDefaultsManagement.apiPath
 

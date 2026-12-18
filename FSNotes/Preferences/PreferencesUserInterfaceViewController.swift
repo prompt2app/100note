@@ -22,9 +22,17 @@ class PreferencesUserInterfaceViewController: NSViewController {
     @IBOutlet weak var showDockIcon: NSButton!
     @IBOutlet weak var showInMenuBar: NSButton!
 
+    private var sortPopup: NSPopUpButton?
+    private var sortDirectionPopup: NSPopUpButton?
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        setupSortControls()
+    }
+
     override func viewWillAppear() {
         super.viewWillAppear()
-        preferredContentSize = NSSize(width: 550, height: 482)
+        preferredContentSize = NSSize(width: 550, height: 495)
     }
 
     override func viewDidAppear() {
@@ -53,6 +61,104 @@ class PreferencesUserInterfaceViewController: NSViewController {
         horizontalOrientation.state =
             UserDefaultsManagement
             .horizontalOrientation ? .on : .off
+
+        refreshSortControls()
+    }
+
+    // MARK: - 100note: default sort setting in Preferences > Layout
+
+    private func setupSortControls() {
+        guard let titleButton: NSView = showTitlePath else { return }
+
+        for constraint in view.constraints {
+            if constraint.firstItem as? NSView === view, constraint.firstAttribute == .bottom,
+               constraint.secondItem as? NSView === titleButton, constraint.secondAttribute == .bottom {
+                constraint.constant = 46
+            }
+        }
+
+        let label = NSTextField(labelWithString: NSLocalizedString("Default sort", comment: "Preferences, Layout"))
+        label.translatesAutoresizingMaskIntoConstraints = false
+
+        let popup = NSPopUpButton(frame: .zero, pullsDown: false)
+        popup.translatesAutoresizingMaskIntoConstraints = false
+        let options: [(String, SortBy)] = [
+            (NSLocalizedString("Modification date", comment: "Sort option"), .modificationDate),
+            (NSLocalizedString("Creation date", comment: "Sort option"), .creationDate),
+            (NSLocalizedString("Title", comment: "Sort option"), .title),
+            (NSLocalizedString("Manual sort", comment: "Sort option"), .manual)
+        ]
+        for (title, sortBy) in options {
+            let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            item.representedObject = sortBy.rawValue
+            popup.menu?.addItem(item)
+        }
+        popup.target = self
+        popup.action = #selector(changeDefaultSort(_:))
+
+        let directionPopup = NSPopUpButton(frame: .zero, pullsDown: false)
+        directionPopup.translatesAutoresizingMaskIntoConstraints = false
+        let directions: [(String, Bool)] = [
+            (NSLocalizedString("Descending", comment: "Sort direction"), true),
+            (NSLocalizedString("Ascending", comment: "Sort direction"), false)
+        ]
+        for (title, isDescending) in directions {
+            let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            item.representedObject = isDescending
+            directionPopup.menu?.addItem(item)
+        }
+        directionPopup.target = self
+        directionPopup.action = #selector(changeDefaultSortDirection(_:))
+
+        view.addSubview(label)
+        view.addSubview(popup)
+        view.addSubview(directionPopup)
+
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: titleButton.leadingAnchor),
+            label.topAnchor.constraint(equalTo: titleButton.bottomAnchor, constant: 12),
+            popup.leadingAnchor.constraint(equalTo: label.trailingAnchor, constant: 8),
+            popup.centerYAnchor.constraint(equalTo: label.centerYAnchor),
+            directionPopup.leadingAnchor.constraint(equalTo: popup.trailingAnchor, constant: 12),
+            directionPopup.centerYAnchor.constraint(equalTo: popup.centerYAnchor),
+            directionPopup.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -20)
+        ])
+
+        sortPopup = popup
+        sortDirectionPopup = directionPopup
+    }
+
+    private func refreshSortControls() {
+        let sort = UserDefaultsManagement.sort
+
+        if let popup = sortPopup,
+           let index = popup.itemArray.firstIndex(where: { ($0.representedObject as? String) == sort.rawValue }) {
+            popup.selectItem(at: index)
+        }
+
+        sortDirectionPopup?.selectItem(at: UserDefaultsManagement.sortDirection ? 0 : 1)
+        sortDirectionPopup?.isEnabled = sort != .manual
+    }
+
+    @objc private func changeDefaultSort(_ sender: NSPopUpButton) {
+        guard let raw = sender.selectedItem?.representedObject as? String,
+              let sort = SortBy(rawValue: raw) else { return }
+
+        UserDefaultsManagement.sort = sort
+        sortDirectionPopup?.isEnabled = sort != .manual
+
+        guard let vc = ViewController.shared() else { return }
+        vc.loadSortBySetting()
+        vc.buildSearchQuery()
+        vc.updateTable()
+    }
+
+    @objc private func changeDefaultSortDirection(_ sender: NSPopUpButton) {
+        UserDefaultsManagement.sortDirection = (sender.selectedItem?.representedObject as? Bool) ?? true
+
+        guard let vc = ViewController.shared() else { return }
+        vc.buildSearchQuery()
+        vc.updateTable()
     }
 
     @IBAction func changeCellSpacing(_ sender: NSSlider) {

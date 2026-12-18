@@ -205,6 +205,7 @@ class ViewController: EditorViewController,
 
         loadMoveMenu()
         loadSortBySetting()
+        hideDisabledFeatureMenuItems()
         checkSidebarConstraint()
 
     #if CLOUD_RELATED_BLOCK
@@ -742,11 +743,24 @@ class ViewController: EditorViewController,
             let key = String(id.rawValue.dropFirst(3))
             guard let sortBy = SortBy(rawValue: key) else { return }
 
-            if sortBy.rawValue == UserDefaultsManagement.sort.rawValue {
+            // The menu action is sent to the menu-nib ViewController instance; use the window's one.
+            let vc = ViewController.shared()
+            let selectedProject = vc?.sidebarOutlineView.getSelectedProject()
+            let hadProjectOverride = selectedProject.map { $0.settings.sortBy != SortBy.none } ?? false
+
+            if !hadProjectOverride, sortBy != .manual,
+               sortBy.rawValue == UserDefaultsManagement.sort.rawValue {
                 UserDefaultsManagement.sortDirection = !UserDefaultsManagement.sortDirection
             }
 
             UserDefaultsManagement.sort = sortBy
+
+            // 100note: choosing a sort from the menu also applies to the current folder,
+            // even when that folder was switched to its own sort (e.g. manual) by dragging.
+            if let project = selectedProject, project.settings.sortBy != .none {
+                project.settings.sortBy = .none
+                project.saveSettings()
+            }
 
             if let submenu = sortByOutlet.submenu {
                 for item in submenu.items {
@@ -756,11 +770,71 @@ class ViewController: EditorViewController,
             
             sender.state = NSControl.StateValue.on
             
-            ViewController.shared()?.buildSearchQuery()
-            ViewController.shared()?.updateTable()
+            vc?.buildSearchQuery()
+            vc?.updateTable()
         }
     }
         
+    // MARK: - 100note: manual note order
+
+    func canReorderNotesInList() -> Bool {
+        guard let project = sidebarOutlineView.getSelectedProject() else { return false }
+        guard sidebarOutlineView.selectedRowIndexes.count == 1 else { return false }
+        guard !project.isVirtual, !project.isTrash, !project.isEncrypted, !project.isLocked() else { return false }
+        guard storage.searchQuery.filter.isEmpty else { return false }
+        return true
+    }
+
+    @discardableResult
+    func moveNotesInList(rows: IndexSet, toInsertionRow insertionRow: Int) -> Bool {
+        guard canReorderNotesInList(),
+              let project = sidebarOutlineView.getSelectedProject() else { return false }
+
+        let list = notesTableView.getNoteList()
+        let validRows = rows.filter { list.indices.contains($0) }
+        guard !validRows.isEmpty else { return false }
+
+        let dragged = validRows.map { list[$0] }
+        let pinnedStates = Set(dragged.map { $0.isPinned })
+        guard pinnedStates.count == 1 else { return false }
+
+        let pinnedCount = list.prefix(while: { $0.isPinned }).count
+        let isPinned = dragged[0].isPinned
+        let clampedRow = isPinned
+            ? min(max(insertionRow, 0), pinnedCount)
+            : min(max(insertionRow, pinnedCount), list.count)
+
+        let removedBefore = validRows.filter { $0 < clampedRow }.count
+        let destination = clampedRow - removedBefore
+
+        var remaining = list
+        for index in validRows.sorted(by: >) {
+            remaining.remove(at: index)
+        }
+        remaining.insert(contentsOf: dragged, at: destination)
+
+        if zip(remaining, list).allSatisfy({ $0.0 === $0.1 }) {
+            return false
+        }
+
+        let order = remaining.compactMap { project.getManualOrderPath(for: $0.url) }
+        project.setManualOrder(order)
+
+        if project.settings.sortBy != .manual {
+            project.settings.sortBy = .manual
+            project.saveSettings()
+        }
+
+        buildSearchQuery()
+        updateTable()
+
+        if let first = dragged.first, let index = notesTableView.getIndex(for: first) {
+            notesTableView.scrollRowToVisible(index)
+        }
+
+        return true
+    }
+
     // Ask project password before move to encrypted
     public func moveReq(notes: [Note], project: Project, completion: @escaping (Bool) -> ()) {
         for note in notes {
@@ -2334,9 +2408,37 @@ class ViewController: EditorViewController,
     }
 
     private func cacheGitRepositories() {
+        guard !UserDefaultsManagement.gitDisabled else { return }
         _ = Storage.shared().getProjects().filter({ $0.hasRepository() }).map({
             $0.cacheHistory()
         })
+    }
+
+    // 100note: hide Git sync and web publishing menu items while those features are disabled.
+    private func hideDisabledFeatureMenuItems() {
+        var identifiers = [String]()
+        if UserDefaultsManagement.gitDisabled {
+            identifiers += ["fileMenu.backup", "fileMenu.history", "popup.history"]
+        }
+        if UserDefaultsManagement.webPublishingDisabled {
+            identifiers += ["shareMenu.uploadOverSSH", "shareMenu.removeOverSSH",
+                            "popup.uploadOverSSH", "popup.removeOverSSH"]
+        }
+        guard !identifiers.isEmpty else { return }
+
+        func hide(in menu: NSMenu) {
+            for item in menu.items {
+                if let id = item.identifier?.rawValue, identifiers.contains(id) {
+                    item.isHidden = true
+                    continue
+                }
+                if let submenu = item.submenu {
+                    hide(in: submenu)
+                }
+            }
+        }
+
+        hide(in: NSApp.mainMenu ?? NSMenu())
     }
 }
 

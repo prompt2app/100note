@@ -439,26 +439,35 @@ public class UserDefaultsManagement {
         
     static var sort: SortBy {
         get {
+            // 100note: without the iCloud entitlement NSUbiquitousKeyValueStore returns nothing,
+            // which made View > Sort By always fall back to modification date. Keep the choice
+            // in standard defaults too, so sorting actually persists on this Mac.
+            if let result = shared?.object(forKey: "sortBy") as? String, let sortBy = SortBy(rawValue: result) {
+                return sortBy
+            }
             if let result = global.object(forKey: "sortBy") as? String, let sortBy = SortBy(rawValue: result) {
                 return sortBy
-            } else {
-                return .modificationDate
             }
+            return .modificationDate
         }
         set {
+            shared?.set(newValue.rawValue, forKey: "sortBy")
             global.set(newValue.rawValue, forKey: "sortBy")
         }
     }
     
     static var sortDirection: Bool {
         get {
+            if let returnMode = shared?.object(forKey: "sortDirection") as? Bool {
+                return returnMode
+            }
             if let returnMode = global.object(forKey: "sortDirection") as? Bool {
                 return returnMode
-            } else {
-                return true
             }
+            return true
         }
         set {
+            shared?.set(newValue, forKey: "sortDirection")
             global.set(newValue, forKey: "sortDirection")
         }
     }
@@ -694,6 +703,10 @@ public class UserDefaultsManagement {
     
     /// 100note keeps the compact FSNotes 7.3 look (no Liquid Glass header) on every macOS
     static let liquidGlass = false
+
+    /// 100note: Git sync and web publishing are hidden for now and must not upload anywhere.
+    public static let gitDisabled = true
+    public static let webPublishingDisabled = true
 
     /// Selecting a folder also lists notes from its subfolders (toolbar toggle, ⌥⌘S)
     static var showSubfolderNotes: Bool {
