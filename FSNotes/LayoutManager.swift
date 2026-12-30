@@ -393,8 +393,8 @@ extension LayoutManager {
 
             let copied = LayoutManager.copiedLocation == range.location
             let name = copied ? "checkmark" : "doc.on.doc"
-            let color: NSColor = copied ? .systemGreen : .tertiaryLabelColor
-            let config = NSImage.SymbolConfiguration(pointSize: UserDefaultsManagement.noteFont.pointSize * 0.75, weight: .regular)
+            let color: NSColor = copied ? .systemGreen : .controlAccentColor
+            let config = NSImage.SymbolConfiguration(pointSize: UserDefaultsManagement.noteFont.pointSize * 0.85, weight: .medium)
                 .applying(NSImage.SymbolConfiguration(paletteColors: [color]))
             guard let image = NSImage(systemSymbolName: name, accessibilityDescription: nil)?.withSymbolConfiguration(config) else { return }
             let b = button.offsetBy(dx: origin.x, dy: origin.y)
